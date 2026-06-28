@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}easedtool — My Dashboard{% endblock %}
+
+{% block content %}
+<section class="dashboard-section py-5">
+  <div class="hero-bg-orb orb-1"></div>
+  <div class="hero-bg-orb orb-2"></div>
+
+  <div class="container">
+    <!-- Welcome Header -->
+    <div class="row align-items-center mb-5 animate-slide-up">
+      <div class="col-md-8 text-center text-md-start mb-3 mb-md-0">
+        <h1 class="section-title">Hello, <span class="text-primary">{{ request.user.username }}</span></h1>
+        <p class="section-subtitle mb-0">Manage your active clipboards, view statistics, and track transfers.</p>
+      </div>
+      <div class="col-md-4 text-center text-md-end">
+        <a href="{% url 'clipboard:home' %}" class="btn-primary-action">
+          <i class="bi bi-plus-circle me-2"></i> New Clipboard
+        </a>
+      </div>
+    </div>
+
+    <!-- Stats Cards Grid -->
+    <div class="row g-4 mb-5 animate-slide-up delay-1">
+      <!-- Total Clipboards -->
+      <div class="col-md-6 col-lg-4">
+        <div class="glass-card d-flex align-items-center gap-4">
+          <div class="feature-icon feature-icon--purple m-0 flex-shrink-0" style="width: 56px; height: 56px; font-size: 1.5rem;">
+            <i class="bi bi-clipboard2-check-fill"></i>
+          </div>
+          <div>
+            <div class="meta-label">Total Shared Items</div>
+            <div class="fs-2 fw-extrabold text-primary">{{ total_clipboards }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Total Views -->
+      <div class="col-md-6 col-lg-4">
+        <div class="glass-card d-flex align-items-center gap-4">
+          <div class="feature-icon feature-icon--blue m-0 flex-shrink-0" style="width: 56px; height: 56px; font-size: 1.5rem;">
+            <i class="bi bi-eye-fill"></i>
+          </div>
+          <div>
+            <div class="meta-label">Cumulative Views</div>
+            <div class="fs-2 fw-extrabold text-success">{{ total_views }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Account Info -->
+      <div class="col-md-6 col-lg-4">
+        <div class="glass-card d-flex align-items-center gap-4">
+          <div class="feature-icon feature-icon--green m-0 flex-shrink-0" style="width: 56px; height: 56px; font-size: 1.5rem;">
+            <i class="bi bi-shield-lock-fill"></i>
+          </div>
+          <div>
+            <div class="meta-label">Account Status</div>
+            <div class="fs-5 fw-bold text-success">Active User</div>
+            <span class="text-muted small">Joined {{ request.user.date_joined|date:"M d, Y" }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Clipboard List -->
+    <div class="row animate-slide-up delay-2">
+      <div class="col-12">
+        <div class="glass-card">
+          <div class="result-card-header mb-4 d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center">
+              <i class="bi bi-clock-history me-2 text-primary"></i>
+              <span>My Shared History (Last 50 Entries)</span>
+            </div>
+          </div>
+
+          {% if clipboards %}
+          <div class="table-responsive">
+            <table class="table table-custom align-middle">
+              <thead>
+                <tr>
+                  <th scope="col">Code</th>
+                  <th scope="col">Type</th>
+                  <th scope="col">Content / File</th>
+                  <th scope="col">Created At</th>
+                  <th scope="col">Expires At</th>
+                  <th scope="col">Views</th>
+                  <th scope="col">Settings</th>
+                  <th scope="col" class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for clip in clipboards %}
+                <tr {% if clip.is_expired %}class="opacity-50"{% endif %}>
+                  <td>
+                    <span class="code-mono">{{ clip.code }}</span>
+                  </td>
+                  <td>
+                    {% if clip.file %}
+                      {% if clip.is_image %}
+                        <span class="badge bg-info text-dark rounded-pill"><i class="bi bi-image me-1"></i> Image</span>
+                      {% else %}
+                        <span class="badge bg-secondary text-light rounded-pill"><i class="bi bi-file-earmark-arrow-up me-1"></i> File</span>
+                      {% endif %}
+                    {% else %}
+                      <span class="badge bg-primary text-light rounded-pill"><i class="bi bi-text-left me-1"></i> Text</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if clip.file %}
+                      <a href="{{ clip.file.url }}" target="_blank" class="text-decoration-none text-light d-flex align-items-center gap-1">
+                        <i class="bi bi-file-earmark-check"></i> {{ clip.file_name|truncatechars:25 }}
+                      </a>
+                    {% else %}
+                      <span class="text-muted text-truncate d-inline-block" style="max-width: 250px;">{{ clip.content }}</span>
+                    {% endif %}
+                  </td>
+                  <td>{{ clip.created_at|date:"M d, H:i" }}</td>
+                  <td>
+                    {% if clip.expires_at %}
+                      {% if clip.is_expired %}
+                        <span class="text-danger">Expired</span>
+                      {% else %}
+                        {{ clip.expires_at|date:"M d, H:i" }}
+                      {% endif %}
+                    {% else %}
+                      <span class="text-muted">Never</span>
+                    {% endif %}
+                  </td>
+                  <td>{{ clip.views }}</td>
+                  <td>
+                    <div class="d-flex gap-2">
+                      {% if clip.delete_after_read %}
+                        <span class="badge bg-danger rounded-pill" title="Burn after read"><i class="bi bi-fire"></i> One-time</span>
+                      {% endif %}
+                      {% if clip.is_password_protected %}
+                        <span class="badge bg-warning text-dark rounded-pill" title="Password protected"><i class="bi bi-lock-fill"></i> Private</span>
+                      {% endif %}
+                    </div>
+                  </td>
+                  <td class="text-end">
+                    <div class="d-flex justify-content-end gap-2">
+                      <a href="{% url 'clipboard:qr_scan' clip.code %}" class="btn-ghost-sm" title="View details">
+                        <i class="bi bi-box-arrow-up-right"></i>
+                      </a>
+                      <a href="{% url 'clipboard:result' clip.code %}" class="btn-ghost-sm" title="Share info">
+                        <i class="bi bi-share"></i>
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="text-center py-5">
+            <i class="bi bi-clipboard2-x fs-1 text-muted mb-3 d-block"></i>
+            <h3>No clipboards found</h3>
+            <p class="text-muted">Clipboards or files you transfer while logged in will show up here.</p>
+            <a href="{% url 'clipboard:home' %}" class="btn-primary-action mt-3">
+              <i class="bi bi-plus-circle me-2"></i> Create First Clip
+            </a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}easedtool — Meet the Developer{% endblock %}
+
+{% block content %}
+<section class="developer-section py-5">
+  <div class="hero-bg-orb orb-1"></div>
+  <div class="hero-bg-orb orb-2"></div>
+  <div class="hero-bg-orb orb-3"></div>
+
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-10 col-xl-9">
+
+        <!-- Top Profile Card -->
+        <div class="glass-card text-center mb-5 animate-slide-up">
+          <div class="avatar-wrapper mb-4">
+            <div class="dev-avatar mx-auto d-flex align-items-center justify-content-center"
+                 style="width: 120px; height: 120px; border-radius: 50%; background: var(--accent-gradient); box-shadow: var(--accent-glow); border: 4px solid var(--bg-primary);">
+              <i class="bi bi-code-slash text-white" style="font-size: 3.5rem;"></i>
+            </div>
+          </div>
+
+          <h1 class="section-title mb-1">Nyatapola Tech Dev Team</h1>
+          <p class="text-primary fw-bold mb-3">Senior Software Engineering & Web Solutions</p>
+          <p class="section-subtitle mx-auto" style="max-width: 600px;">
+            We craft modern, secure, and production-quality tools.
+            easedtool is designed to solve the everyday challenge of sharing text, code snippets, images, and files across devices instantly.
+          </p>
+
+          <div class="d-flex justify-content-center gap-3 mt-4">
+            <a href="https://github.com" target="_blank" class="btn-ghost-sm">
+              <i class="bi bi-github me-1"></i> GitHub
+            </a>
+            <a href="https://linkedin.com" target="_blank" class="btn-ghost-sm">
+              <i class="bi bi-linkedin me-1"></i> LinkedIn
+            </a>
+            <a href="{% url 'clipboard:feedback' %}" class="btn-ghost-sm">
+              <i class="bi bi-chat-left-text me-1"></i> Send Feedback
+            </a>
+          </div>
+        </div>
+
+        <!-- Project Details Grid -->
+        <div class="row g-4 mb-5">
+          <!-- Architecture Card -->
+          <div class="col-md-6 animate-slide-up delay-1">
+            <div class="glass-card h-100">
+              <div class="result-card-header">
+                <i class="bi bi-layers-half text-primary me-2"></i>
+                <span>Architecture</span>
+              </div>
+              <p class="text-secondary small leading-relaxed">
+                easedtool is built with Django and Django REST Framework, adopting best practices such as the <strong>Service Layer Pattern</strong> to completely decouple business requirements from request handling. This guarantees clean unit tests and database transaction safety.
+              </p>
+            </div>
+          </div>
+
+          <!-- Technologies Card -->
+          <div class="col-md-6 animate-slide-up delay-1">
+            <div class="glass-card h-100">
+              <div class="result-card-header">
+                <i class="bi bi-cpu-fill text-info me-2"></i>
+                <span>Technologies Used</span>
+              </div>
+              <ul class="text-secondary small list-unstyled d-flex flex-wrap gap-2 mb-0">
+                <li><span class="badge bg-dark-subtle border border-secondary-subtle text-light">Django 4.2</span></li>
+                <li><span class="badge bg-dark-subtle border border-secondary-subtle text-light">DRF</span></li>
+                <li><span class="badge bg-dark-subtle border border-secondary-subtle text-light">SQLite/PostgreSQL</span></li>
+                <li><span class="badge bg-dark-subtle border border-secondary-subtle text-light">QR Code (SVG)</span></li>
+                <li><span class="badge bg-dark-subtle border border-secondary-subtle text-light">Bcrypt</span></li>
+                <li><span class="badge bg-dark-subtle border border-secondary-subtle text-light">Bootstrap 5</span></li>
+                <li><span class="badge bg-dark-subtle border border-secondary-subtle text-light">Glassmorphism</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

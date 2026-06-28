@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+
+  <!-- SEO Meta Tags -->
+  <title>{% block title %}{{ page_title|default:"EasedTool — Instant Clipboard & File Sharing" }}{% endblock %}</title>
+  <meta name="description"
+    content="{% block meta_description %}easedtool lets you instantly transfer copied text, code snippets, images, and files between devices using a QR code or unique short code. No signup required.{% endblock %}" />
+  <meta name="keywords"
+    content="clipboard sharing, file sharing, image transfer, online clipboard, QR code clipboard, text transfer, cross-device clipboard" />
+  <meta name="author" content="easedtool" />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="easedtool — Instant Clipboard & File Sharing" />
+  <meta property="og:description" content="Transfer text, images, and files between devices instantly with a QR code or unique code." />
+  <meta property="og:type" content="website" />
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+
+  <!-- Highlight.js for syntax highlighting -->
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+
+  <!-- Custom CSS -->
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+
+  {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+
+  <!-- ── Navigation Bar ─────────────────────────────────────── -->
+  <nav class="navbar navbar-expand-lg clipshare-navbar" id="mainNav">
+    <div class="container">
+
+      <!-- Brand -->
+      <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'clipboard:home' %}">
+        <div class="brand-icon">
+          <i class="bi bi-clipboard2-pulse-fill"></i>
+        </div>
+        <span class="brand-name">EasedTool</span>
+      </a>
+
+      <!-- Mobile Toggle -->
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent"
+        aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+        <i class="bi bi-list text-white fs-4"></i>
+      </button>
+
+      <!-- Nav Links -->
+      <div class="collapse navbar-collapse" id="navbarContent">
+        <ul class="navbar-nav ms-auto align-items-center gap-1">
+          <li class="nav-item">
+            <a class="nav-link nav-pill {% if request.path == '/' %}active{% endif %}"
+              href="{% url 'clipboard:home' %}">
+              <i class="bi bi-send me-1"></i> Send
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-pill {% if '/receive/' in request.path %}active{% endif %}"
+              href="{% url 'clipboard:receive' %}">
+              <i class="bi bi-download me-1"></i> Receive
+            </a>
+          </li>
+
+          <!-- User Authentication Section -->
+          {% if user.is_authenticated %}
+          <li class="nav-item">
+            <a class="nav-link nav-pill {% if '/dashboard/' in request.path %}active{% endif %}"
+               href="{% url 'clipboard:dashboard' %}">
+              <i class="bi bi-speedometer2 me-1"></i> Dashboard
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-pill" href="{% url 'clipboard:logout' %}">
+              <i class="bi bi-box-arrow-left me-1"></i> Logout
+            </a>
+          </li>
+          {% else %}
+          <li class="nav-item">
+            <a class="nav-link nav-pill {% if '/login/' in request.path %}active{% endif %}"
+               href="{% url 'clipboard:login' %}">
+              <i class="bi bi-box-arrow-in-right me-1"></i> Login
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-pill {% if '/register/' in request.path %}active{% endif %}"
+               href="{% url 'clipboard:register' %}">
+              <i class="bi bi-person-plus me-1"></i> Register
+            </a>
+          </li>
+          {% endif %}
+
+          <li class="nav-item">
+            <a class="nav-link nav-pill {% if '/developer/' in request.path %}active{% endif %}"
+               href="{% url 'clipboard:developer' %}">
+              <i class="bi bi-code-slash me-1"></i> Dev
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-pill {% if '/feedback/' in request.path %}active{% endif %}"
+               href="{% url 'clipboard:feedback' %}">
+              <i class="bi bi-chat-heart me-1"></i> Feedback
+            </a>
+          </li>
+
+          <!-- Dark Mode Toggle -->
+          <li class="nav-item ms-2">
+            <button class="btn btn-sm theme-toggle" id="themeToggle" title="Toggle dark/light mode">
+              <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ── Flash Messages ─────────────────────────────────────── -->
+  {% if messages %}
+  <div class="messages-container container mt-3" aria-live="polite">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show glass-alert" role="alert">
+      <i
+        class="bi bi-{% if message.tags == 'error' %}exclamation-triangle{% elif message.tags == 'success' %}check-circle{% else %}info-circle{% endif %} me-2"></i>
+      {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- ── Main Content ───────────────────────────────────────── -->
+  <main class="main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- ── Footer ────────────────────────────────────────────── -->
+  <footer class="clipshare-footer mt-auto">
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-md-4 text-center text-md-start mb-3 mb-md-0">
+          <a href="{% url 'clipboard:home' %}" class="footer-brand">
+            <i class="bi bi-clipboard2-pulse-fill me-2"></i>EasedTool
+          </a>
+          <br />
+          <span class="footer-copy text-muted">Nyatapola Tech Pvt. Ltd.</span>
+        </div>
+        <div class="col-md-4 text-center mb-3 mb-md-0">
+          <p class="footer-tagline mb-0">Transfer text, images, and files between devices instantly</p>
+        </div>
+        <div class="col-md-4 text-center text-md-end">
+          <div class="footer-links">
+            <a href="{% url 'clipboard:home' %}" class="footer-link">Send</a>
+            <span class="footer-sep">·</span>
+            <a href="{% url 'clipboard:receive' %}" class="footer-link">Receive</a>
+            <span class="footer-sep">·</span>
+            <a href="{% url 'clipboard:developer' %}" class="footer-link">Developer</a>
+            <span class="footer-sep">·</span>
+            <a href="{% url 'admin:index' %}" class="footer-link">Admin</a>
+          </div>
+        </div>
+      </div>
+      <hr class="footer-divider" />
+      <p class="footer-copy text-center mb-0">
+        &copy; 2026 easedtool &mdash; Built with Passion using Django &amp; DRF
+      </p>
+    </div>
+  </footer>
+
+  <!-- ── Scripts ───────────────────────────────────────────── -->
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Highlight.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+  <!-- Custom JS -->
+  <script src="{% static 'js/main.js' %}"></script>
+
+  {% block extra_scripts %}{% endblock %}
+</body>
+
+</html>

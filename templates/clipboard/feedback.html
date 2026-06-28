@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}easedtool — Share Feedback{% endblock %}
+
+{% block content %}
+<section class="feedback-section py-5">
+  <div class="hero-bg-orb orb-1"></div>
+  <div class="hero-bg-orb orb-2"></div>
+
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8 col-xl-7">
+
+        <!-- Header -->
+        <div class="text-center mb-5 animate-slide-up">
+          <div class="section-icon-wrapper">
+            <div class="section-icon">
+              <i class="bi bi-chat-heart-fill"></i>
+            </div>
+          </div>
+          <h1 class="section-title">We Value Your Feedback</h1>
+          <p class="section-subtitle">
+            Found a bug? Have a feature request? Or just want to say hi? Let us know below.
+            All feedback is sent directly to the site administrator.
+          </p>
+        </div>
+
+        <!-- Feedback Form Card -->
+        <div class="glass-card animate-slide-up delay-1">
+          {% if error %}
+          <div class="alert glass-alert alert-danger mb-4 d-flex align-items-center gap-2" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span>{{ error }}</span>
+          </div>
+          {% endif %}
+
+          <form method="POST" action="{% url 'clipboard:feedback' %}" novalidate>
+            {% csrf_token %}
+
+            <div class="row">
+              <!-- Name -->
+              <div class="col-md-6 mb-3">
+                <label for="name" class="option-label mb-2">Your Name</label>
+                <div class="input-group-custom">
+                  <span class="input-icon"><i class="bi bi-person-fill"></i></span>
+                  <input type="text" id="name" name="name" class="form-input-custom"
+                         placeholder="Enter your name…"
+                         value="{{ form_data.name|default:'' }}"
+                         required />
+                </div>
+              </div>
+
+              <!-- Email -->
+              <div class="col-md-6 mb-3">
+                <label for="email" class="option-label mb-2">Email Address</label>
+                <div class="input-group-custom">
+                  <span class="input-icon"><i class="bi bi-envelope-fill"></i></span>
+                  <input type="email" id="email" name="email" class="form-input-custom"
+                         placeholder="Enter your email…"
+                         value="{{ form_data.email|default:'' }}"
+                         required />
+                </div>
+              </div>
+            </div>
+
+            <!-- Subject -->
+            <div class="mb-3 mt-2">
+              <label for="subject" class="option-label mb-2">Subject</label>
+              <div class="input-group-custom">
+                <span class="input-icon"><i class="bi bi-type"></i></span>
+                <input type="text" id="subject" name="subject" class="form-input-custom"
+                       placeholder="What is this about? (e.g. Bug report, Suggestion)…"
+                       value="{{ form_data.subject|default:'' }}"
+                       required />
+              </div>
+            </div>
+
+            <!-- Message -->
+            <div class="mb-4 mt-2">
+              <label for="message" class="option-label mb-2">Your Message</label>
+              <div class="textarea-wrapper" style="border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-input);">
+                <textarea id="message" name="message" class="clipboard-textarea" style="min-height: 160px; max-height: 320px;"
+                          placeholder="Type your feedback message here…"
+                          required>{{ form_data.message|default:'' }}</textarea>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-send w-100">
+              <i class="bi bi-send-fill me-2"></i> Submit Feedback
+            </button>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

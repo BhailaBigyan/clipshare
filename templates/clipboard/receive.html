@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}easedtool — Receive Clipboard{% endblock %}
+{% block meta_description %}Enter a clipboard code or scan a QR code to instantly receive shared text/files on easedtool.{% endblock %}
+
+{% block content %}
+<section class="receive-section">
+  <div class="hero-bg-orb orb-1"></div>
+  <div class="hero-bg-orb orb-2"></div>
+
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-7 col-xl-6">
+
+        <!-- Header -->
+        <div class="text-center mb-5 animate-slide-up">
+          <div class="section-icon-wrapper">
+            <div class="section-icon">
+              <i class="bi bi-download"></i>
+            </div>
+          </div>
+          <h1 class="section-title">Receive Clipboard / File</h1>
+          <p class="section-subtitle">
+            Enter the 6-character code to instantly receive the shared text or file.
+          </p>
+        </div>
+
+        <!-- Error Alert -->
+        {% if error %}
+        <div class="alert glass-alert alert-danger d-flex align-items-center gap-2 mb-4 animate-shake" role="alert">
+          <i class="bi bi-exclamation-triangle-fill flex-shrink-0"></i>
+          <span>{{ error }}</span>
+        </div>
+        {% endif %}
+
+        <!-- Code Input Card -->
+        <div class="glass-card receive-card animate-slide-up delay-1">
+          <div class="result-card-header mb-4">
+            <i class="bi bi-keyboard me-2 text-primary"></i>
+            <span>Enter Code</span>
+          </div>
+
+          <form method="POST" action="{% url 'clipboard:receive' %}" id="receiveForm" novalidate>
+            {% csrf_token %}
+
+            <!-- Code Input -->
+            <div class="code-input-wrapper">
+              <div class="code-input-group">
+                <span class="code-input-icon"><i class="bi bi-hash"></i></span>
+                <input
+                  type="text"
+                  id="code"
+                  name="code"
+                  class="code-input-field"
+                  placeholder="e.g. A91KXT"
+                  maxlength="10"
+                  autocomplete="off"
+                  autocapitalize="characters"
+                  spellcheck="false"
+                  aria-label="Clipboard code"
+                  required />
+                <button type="button" class="btn-icon scan-icon" id="qrScanHint" title="Scan QR with phone camera">
+                  <i class="bi bi-qr-code-scan"></i>
+                </button>
+              </div>
+              <div class="code-input-hint">Code is case-insensitive</div>
+            </div>
+
+            <!-- Submit -->
+            <button type="submit" class="btn-receive w-100 mt-4" id="receiveBtn">
+              <span class="btn-receive-content">
+                <i class="bi bi-arrow-down-circle me-2"></i>
+                Receive Clipboard
+              </span>
+              <div class="btn-receive-loader" style="display:none;">
+                <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+                <span>Fetching…</span>
+              </div>
+            </button>
+          </form>
+
+          <!-- Divider -->
+          <div class="divider-or">
+            <span>or</span>
+          </div>
+
+          <!-- QR Scan Instruction -->
+          <div class="qr-scan-box">
+            <div class="qr-scan-icon">
+              <i class="bi bi-qr-code-scan"></i>
+            </div>
+            <div>
+              <div class="qr-scan-title">Scan QR Code</div>
+              <div class="qr-scan-desc">
+                Use your phone's camera app to scan the QR code — it will automatically open the clipboard.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tip Cards -->
+        <div class="row g-3 mt-3 animate-fade-in delay-2">
+          <div class="col-6">
+            <div class="tip-card">
+              <i class="bi bi-lightning-charge text-warning mb-2"></i>
+              <div class="tip-title">Instant Access</div>
+              <div class="tip-desc">No signup. No account. Just enter the code.</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="tip-card">
+              <i class="bi bi-shield-check text-success mb-2"></i>
+              <div class="tip-title">Secure</div>
+              <div class="tip-desc">Clipboards auto-expire. One-time mode available.</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// ── Auto-uppercase code input ───────────────────────────────────
+const codeInput = document.getElementById('code');
+codeInput?.addEventListener('input', (e) => {
+  e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+});
+
+// ── Form submit animation ────────────────────────────────────────
+document.getElementById('receiveForm')?.addEventListener('submit', (e) => {
+  const code = codeInput?.value.trim();
+  if (!code || code.length < 6) {
+    e.preventDefault();
+    showToast('Please enter a valid 6+ character code.', 'danger');
+    codeInput?.focus();
+    return;
+  }
+  const btn = document.getElementById('receiveBtn');
+  btn.querySelector('.btn-receive-content').style.display = 'none';
+  btn.querySelector('.btn-receive-loader').style.display = 'flex';
+  btn.disabled = true;
+});
+
+// ── QR scan hint ────────────────────────────────────────────────
+document.getElementById('qrScanHint')?.addEventListener('click', () => {
+  showToast('Use your phone camera app to scan the QR code — the link will open automatically.', 'info');
+});
+</script>
+{% endblock %}

@@ -1,0 +1,266 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}easedtool — Code {{ clipboard.code }}{% endblock %}
+{% block meta_description %}Your clipboard is ready to share. Code: {{ clipboard.code }}. Scan the QR code or share the link.{% endblock %}
+
+{% block content %}
+<section class="result-section">
+  <div class="hero-bg-orb orb-1"></div>
+  <div class="hero-bg-orb orb-2"></div>
+
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-9 col-xl-8">
+
+        <!-- Success Banner -->
+        <div class="success-banner animate-slide-down">
+          <div class="success-banner-icon">
+            <i class="bi bi-check-circle-fill"></i>
+          </div>
+          <div>
+            <h1 class="success-banner-title">Clipboard Ready!</h1>
+            <p class="success-banner-subtitle">Your text/file is live and ready to be shared.</p>
+          </div>
+        </div>
+
+        <div class="row g-4">
+
+          <!-- Left: Code & Share Link Column -->
+          <div class="col-lg-7">
+
+            <!-- Code Card -->
+            <div class="glass-card result-card animate-slide-up">
+              <div class="result-card-header">
+                <i class="bi bi-hash me-2 text-primary"></i>
+                <span>Share Code</span>
+              </div>
+
+              <!-- The Big Code -->
+              <div class="big-code-wrapper">
+                <div class="big-code" id="shareCode">{{ clipboard.code }}</div>
+                <div class="code-hint">Enter this code on any device to receive the clipboard/files</div>
+              </div>
+
+              <button class="btn-copy-code" id="copyCodeBtn" data-copy="{{ clipboard.code }}"
+                      aria-label="Copy code to clipboard">
+                <i class="bi bi-copy me-2"></i> Copy Code
+              </button>
+            </div>
+
+            <!-- Share Link Card -->
+            <div class="glass-card result-card mt-4 animate-slide-up delay-1">
+              <div class="result-card-header">
+                <i class="bi bi-link-45deg me-2 text-info"></i>
+                <span>Share Link</span>
+              </div>
+
+              <div class="share-url-wrapper">
+                <div class="share-url-display" id="shareUrlDisplay">
+                  <i class="bi bi-globe2 me-2 text-muted"></i>
+                  <span class="share-url-text" id="shareUrlText">{{ share_url }}</span>
+                </div>
+              </div>
+
+              <div class="d-flex gap-2 mt-3">
+                <button class="btn-copy-link flex-grow-1" id="copyLinkBtn"
+                        data-copy="{{ share_url }}"
+                        aria-label="Copy share link">
+                  <i class="bi bi-clipboard me-2"></i> Copy Link
+                </button>
+                <a href="{{ share_url }}" class="btn-open-link" target="_blank" rel="noopener"
+                   aria-label="Open share link in new tab">
+                  <i class="bi bi-box-arrow-up-right"></i>
+                </a>
+              </div>
+            </div>
+
+            <!-- Metadata Card -->
+            <div class="glass-card result-card mt-4 animate-slide-up delay-2">
+              <div class="result-card-header">
+                <i class="bi bi-info-circle me-2 text-warning"></i>
+                <span>Clipboard Details</span>
+              </div>
+
+              <div class="meta-grid">
+                {% if clipboard.file %}
+                <div class="meta-item col-12 mb-3">
+                  <span class="meta-label"><i class="bi bi-file-earmark-check-fill me-1"></i> File Attached</span>
+                  <span class="meta-value">
+                    <a href="{{ clipboard.file.url }}" target="_blank" class="text-info fw-bold">
+                      {{ clipboard.file_name }}
+                    </a>
+                    <span class="text-muted small">({{ clipboard.file_size|filesizeformat }})</span>
+                  </span>
+                </div>
+                {% endif %}
+                <div class="meta-item">
+                  <span class="meta-label"><i class="bi bi-clock me-1"></i> Created</span>
+                  <span class="meta-value">{{ clipboard.created_at|date:"M d, Y H:i" }} UTC</span>
+                </div>
+                <div class="meta-item">
+                  <span class="meta-label"><i class="bi bi-hourglass-split me-1"></i> Expires</span>
+                  <span class="meta-value">
+                    {% if clipboard.expires_at %}
+                      <span class="expiry-countdown" data-expires="{{ clipboard.expires_at|date:'c' }}">
+                        {{ clipboard.expires_at|date:"M d, Y H:i" }} UTC
+                      </span>
+                    {% else %}
+                      <span class="badge-never">Never</span>
+                    {% endif %}
+                  </span>
+                </div>
+                <div class="meta-item">
+                  <span class="meta-label"><i class="bi bi-eye me-1"></i> Views</span>
+                  <span class="meta-value">{{ clipboard.views }}</span>
+                </div>
+                <div class="meta-item">
+                  <span class="meta-label"><i class="bi bi-fire me-1"></i> One-Time</span>
+                  <span class="meta-value">
+                    {% if clipboard.delete_after_read %}
+                      <span class="badge bg-danger rounded-pill">Yes — Burn after read</span>
+                    {% else %}
+                      <span class="text-muted">No</span>
+                    {% endif %}
+                  </span>
+                </div>
+                {% if clipboard.is_password_protected %}
+                <div class="meta-item">
+                  <span class="meta-label"><i class="bi bi-lock me-1"></i> Password</span>
+                  <span class="meta-value badge bg-warning text-dark rounded-pill">Protected</span>
+                </div>
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- Download Buttons -->
+            <div class="glass-card result-card mt-4 animate-slide-up delay-2">
+              <div class="result-card-header">
+                <i class="bi bi-download me-2 text-success"></i>
+                <span>Download</span>
+              </div>
+              <div class="d-flex gap-2">
+                <a href="{% url 'clipboard:download' clipboard.code 'txt' %}"
+                   class="btn-download flex-grow-1">
+                  <i class="bi bi-file-text me-2"></i> Download as TXT
+                </a>
+                <a href="{% url 'clipboard:download' clipboard.code 'json' %}"
+                   class="btn-download flex-grow-1">
+                  <i class="bi bi-filetype-json me-2"></i> Download as JSON
+                </a>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Right: QR Code Column -->
+          <div class="col-lg-5">
+            <div class="glass-card qr-card animate-slide-up delay-1">
+              <div class="result-card-header">
+                <i class="bi bi-qr-code me-2 text-primary"></i>
+                <span>QR Code</span>
+              </div>
+
+              <div class="qr-wrapper">
+                <div class="qr-image-container">
+                  <img src="{{ qr_code_data_uri }}"
+                       alt="QR Code for clipboard {{ clipboard.code }}"
+                       class="qr-image"
+                       id="qrImage" />
+                  <div class="qr-overlay">
+                    <i class="bi bi-qr-code-scan fs-1"></i>
+                  </div>
+                </div>
+                <p class="qr-hint">Scan with your phone camera</p>
+              </div>
+
+              <!-- QR Download -->
+              <button class="btn-download-qr" id="downloadQrBtn">
+                <i class="bi bi-download me-2"></i> Download QR Code
+              </button>
+
+              <!-- Share Native API -->
+              <button class="btn-share mt-2" id="nativeShareBtn" style="display:none;">
+                <i class="bi bi-share me-2"></i> Share…
+              </button>
+            </div>
+
+            <!-- New Clipboard Button -->
+            <div class="text-center mt-4 animate-fade-in delay-3">
+              <a href="{% url 'clipboard:home' %}" class="btn-new-clipboard">
+                <i class="bi bi-plus-circle me-2"></i> Create New Clipboard
+              </a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const SHARE_URL = "{{ share_url }}";
+const SHARE_CODE = "{{ clipboard.code }}";
+const QR_DATA_URI = document.getElementById('qrImage')?.src;
+
+// ── Copy Code ───────────────────────────────────────────────────
+document.getElementById('copyCodeBtn')?.addEventListener('click', () => {
+  copyToClipboard(SHARE_CODE, 'copyCodeBtn', 'Code copied!');
+});
+
+// ── Copy Link ───────────────────────────────────────────────────
+document.getElementById('copyLinkBtn')?.addEventListener('click', () => {
+  copyToClipboard(SHARE_URL, 'copyLinkBtn', 'Link copied!');
+});
+
+// ── Download QR ─────────────────────────────────────────────────
+document.getElementById('downloadQrBtn')?.addEventListener('click', () => {
+  const link = document.createElement('a');
+  link.href = QR_DATA_URI;
+  link.download = `clipshare-qr-${SHARE_CODE}.svg`;
+  link.click();
+  showToast('QR Code downloaded!', 'success');
+});
+
+// ── Native Share API ────────────────────────────────────────────
+if (navigator.share) {
+  const shareBtn = document.getElementById('nativeShareBtn');
+  shareBtn.style.display = 'block';
+  shareBtn.addEventListener('click', async () => {
+    try {
+      await navigator.share({
+        title: 'ClipShare — ' + SHARE_CODE,
+        text: 'I shared a clipboard with you! Code: ' + SHARE_CODE,
+        url: SHARE_URL,
+      });
+    } catch (e) {
+      if (e.name !== 'AbortError') showToast('Share failed', 'danger');
+    }
+  });
+}
+
+// ── Expiry Countdown ────────────────────────────────────────────
+const countdownEl = document.querySelector('.expiry-countdown');
+if (countdownEl) {
+  const expiresAt = new Date(countdownEl.dataset.expires);
+  function updateCountdown() {
+    const now = new Date();
+    const diff = expiresAt - now;
+    if (diff <= 0) {
+      countdownEl.textContent = 'Expired';
+      countdownEl.classList.add('text-danger');
+      return;
+    }
+    const h = Math.floor(diff / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    countdownEl.textContent = `${h}h ${m}m ${s}s remaining`;
+  }
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+}
+</script>
+{% endblock %}

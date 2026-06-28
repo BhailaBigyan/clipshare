@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}ClipShare — My Clipboard History{% endblock %}
+
+{% block content %}
+<section class="history-section">
+  <div class="hero-bg-orb orb-1"></div>
+
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-10">
+
+        <div class="text-center mb-5 animate-slide-up">
+          <div class="section-icon-wrapper">
+            <div class="section-icon">
+              <i class="bi bi-clock-history"></i>
+            </div>
+          </div>
+          <h1 class="section-title">My Clipboard History</h1>
+          <p class="section-subtitle">Your last 50 clipboard entries.</p>
+        </div>
+
+        {% if clipboards %}
+        <div class="history-grid animate-slide-up delay-1">
+          {% for clip in clipboards %}
+          <div class="history-card glass-card">
+            <div class="history-card-header">
+              <span class="history-code">{{ clip.code }}</span>
+              <div class="history-badges">
+                {% if clip.is_expired %}
+                  <span class="badge bg-danger rounded-pill">Expired</span>
+                {% endif %}
+                {% if clip.delete_after_read %}
+                  <span class="badge bg-warning text-dark rounded-pill">One-Time</span>
+                {% endif %}
+                {% if clip.is_password_protected %}
+                  <i class="bi bi-lock-fill text-warning" title="Password protected"></i>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="history-content">{{ clip.content|truncatechars:120 }}</div>
+
+            <div class="history-meta">
+              <span><i class="bi bi-clock me-1"></i>{{ clip.created_at|date:"M d, Y H:i" }}</span>
+              <span><i class="bi bi-eye me-1"></i>{{ clip.views }} views</span>
+            </div>
+
+            <div class="history-actions">
+              <a href="{% url 'clipboard:qr_scan' clip.code %}" class="btn-history-view">
+                <i class="bi bi-box-arrow-up-right me-1"></i> View
+              </a>
+              <a href="{% url 'clipboard:result' clip.code %}" class="btn-history-share">
+                <i class="bi bi-share me-1"></i> Share
+              </a>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state glass-card text-center animate-fade-in">
+          <i class="bi bi-clipboard2-x fs-1 text-muted mb-3"></i>
+          <h2 class="empty-title">No clipboards yet</h2>
+          <p class="text-muted">Create your first clipboard and it will appear here.</p>
+          <a href="{% url 'clipboard:home' %}" class="btn-primary-action mt-3">
+            <i class="bi bi-plus me-2"></i> Create Clipboard
+          </a>
+        </div>
+        {% endif %}
+
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

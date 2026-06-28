@@ -1,0 +1,443 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}easedtool — Instant Clipboard & File Sharing{% endblock %}
+
+{% block content %}
+
+<!-- ── Hero Section ──────────────────────────────────────────── -->
+<section class="hero-section">
+  <div class="hero-bg-orb orb-1"></div>
+  <div class="hero-bg-orb orb-2"></div>
+  <div class="hero-bg-orb orb-3"></div>
+
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8 text-center">
+
+        <!-- Badge -->
+        <div class="hero-badge animate-fade-in">
+          <i class="bi bi-lightning-charge-fill me-1"></i>
+          Instant • Secure • File &amp; Image Transfer
+        </div>
+
+        <!-- Headline -->
+        <h1 class="hero-title animate-slide-up">
+          Transfer Files &amp; Text
+          <span class="hero-title-gradient">Instantly</span>
+        </h1>
+
+        <p class="hero-subtitle animate-slide-up delay-1">
+          Paste text or upload a file below, click <strong>Send</strong>, and scan the QR code to fetch it on any other device instantly.
+        </p>
+
+        <!-- Stats Row -->
+        <div class="hero-stats animate-fade-in delay-2">
+          <div class="stat-item">
+            <i class="bi bi-shield-check-fill text-success me-2"></i>
+            <span>Secure Storage</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <i class="bi bi-qr-code me-2 text-primary"></i>
+            <span>QR Code Share</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <i class="bi bi-file-earmark-arrow-up-fill me-2 text-info"></i>
+            <span>Files &amp; Images (5MB)</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Main Form Section ──────────────────────────────────────── -->
+<section class="form-section">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-9 col-xl-8">
+
+        <!-- Error Alerts -->
+        {% if errors %}
+        <div class="alert-container mb-4">
+          {% for error in errors %}
+          <div class="alert glass-alert alert-danger d-flex align-items-start gap-2" role="alert">
+            <i class="bi bi-exclamation-triangle-fill mt-1 flex-shrink-0"></i>
+            <span>{{ error }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Main Card -->
+        <div class="glass-card main-send-card animate-slide-up">
+
+          <!-- Card Header -->
+          <div class="card-header-custom">
+            <div class="d-flex align-items-center gap-3">
+              <div class="card-header-icon">
+                <i class="bi bi-clipboard2-fill"></i>
+              </div>
+              <div>
+                <h2 class="card-header-title">Send Clipboard / File</h2>
+                <p class="card-header-subtitle">Paste text or attach a file to generate a share code</p>
+              </div>
+            </div>
+
+            <!-- Action Buttons (top-right) -->
+            <div class="card-header-actions">
+              <button type="button" class="btn-ghost" id="pasteBtn" title="Paste from clipboard">
+                <i class="bi bi-clipboard-plus me-1"></i> Paste
+              </button>
+              <button type="button" class="btn-ghost" id="clearBtn" title="Clear textarea">
+                <i class="bi bi-trash me-1"></i> Clear
+              </button>
+            </div>
+          </div>
+
+          <!-- Form -->
+          <form method="POST" action="{% url 'clipboard:home' %}" id="sendForm" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+
+            <!-- Textarea -->
+            <div class="textarea-wrapper">
+              <textarea
+                id="content"
+                name="content"
+                class="clipboard-textarea"
+                placeholder="Paste or type your text here…&#10;&#10;Tip: Supports plain text, code snippets, URLs, or leave empty if transferring a file."
+                maxlength="1048576"
+                spellcheck="true"
+                autocomplete="off"
+                aria-label="Clipboard content">{{ form_data.content|default:'' }}</textarea>
+
+              <!-- Character counter -->
+              <div class="textarea-footer">
+                <span class="char-counter" id="charCounter">0 / 1,048,576 chars</span>
+                <div class="textarea-actions">
+                  <button type="button" class="btn-icon" id="markdownToggle" title="Toggle Markdown Preview">
+                    <i class="bi bi-markdown"></i>
+                  </button>
+                  <button type="button" class="btn-icon" id="fullscreenBtn" title="Fullscreen">
+                    <i class="bi bi-fullscreen"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Markdown Preview (hidden by default) -->
+            <div class="markdown-preview" id="markdownPreview" style="display: none;">
+              <div class="preview-header">
+                <i class="bi bi-eye me-2"></i> Markdown Preview
+              </div>
+              <div class="preview-content" id="markdownContent"></div>
+            </div>
+
+            <!-- File Upload Area -->
+            <div class="file-upload-wrapper px-4 pb-4">
+              <label class="option-label mb-2"><i class="bi bi-file-earmark-arrow-up-fill me-1"></i> Attach File / Image (Optional)</label>
+              <div class="drag-drop-area text-center" id="dragDropArea" style="border: 2px dashed var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-input); transition: all var(--transition-fast);">
+                <input type="file" name="file" id="fileInput" class="d-none" />
+                <div class="drag-drop-inner py-4" style="cursor: pointer;">
+                  <div class="drag-drop-icon mb-2">
+                    <i class="bi bi-cloud-arrow-up-fill text-primary" style="font-size: 2.2rem;"></i>
+                  </div>
+                  <div class="drag-drop-text text-secondary">
+                    <strong>Drag &amp; drop</strong> a file here or <span class="text-primary" style="text-decoration: underline;">browse</span>
+                  </div>
+                  <div class="drag-drop-subtext text-muted small mt-1">All file types supported (Max 5 MB)</div>
+                  <!-- File preview name -->
+                  <div class="selected-file-name mt-3 d-none text-success fw-bold" id="selectedFileName">
+                    <i class="bi bi-file-earmark-check-fill me-1"></i>
+                    <span id="fileNameSpan"></span>
+                    <button type="button" class="btn-close btn-close-white small ms-2" id="removeFileBtn" aria-label="Remove file" style="font-size: 0.7rem; vertical-align: middle;"></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Options Row -->
+            <div class="options-row">
+
+              <!-- Expiry Selector -->
+              <div class="option-group">
+                <label for="expiry_minutes" class="option-label">
+                  <i class="bi bi-clock me-1"></i> Expires In
+                </label>
+                <div class="expiry-pills" id="expiryPills" role="group" aria-label="Expiry options">
+                  {% for value, label in expiry_choices %}
+                  <input type="radio" class="expiry-radio" name="expiry_minutes"
+                         id="expiry_{{ value }}" value="{{ value }}"
+                         {% if value == 60 or form_data.expiry_minutes == value|stringformat:"s" %}checked{% endif %} />
+                  <label class="expiry-pill" for="expiry_{{ value }}">{{ label }}</label>
+                  {% endfor %}
+                </div>
+              </div>
+
+              <!-- Divider -->
+              <div class="options-divider"></div>
+
+              <!-- Toggle Options -->
+              <div class="toggle-options">
+
+                <!-- Delete After Read -->
+                <div class="toggle-item">
+                  <div class="form-check form-switch custom-switch">
+                    <input class="form-check-input" type="checkbox"
+                           role="switch"
+                           id="delete_after_read"
+                           name="delete_after_read"
+                           {% if form_data.delete_after_read %}checked{% endif %} />
+                    <label class="form-check-label" for="delete_after_read">
+                      <i class="bi bi-fire me-1 text-danger"></i>
+                      <span>One-Time Clipboard</span>
+                      <span class="badge-info" data-bs-toggle="tooltip"
+                            title="Clipboard contents and files will be permanently deleted after the first view">
+                        <i class="bi bi-question-circle"></i>
+                      </span>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Password Protection -->
+                <div class="toggle-item">
+                  <div class="form-check form-switch custom-switch">
+                    <input class="form-check-input" type="checkbox"
+                           role="switch"
+                           id="passwordToggle"
+                           name="password_enabled" />
+                    <label class="form-check-label" for="passwordToggle">
+                      <i class="bi bi-lock me-1 text-warning"></i>
+                      <span>Password Protect</span>
+                    </label>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Password Field (hidden by default) -->
+            <div class="password-field-wrapper" id="passwordFieldWrapper" style="display: none;">
+              <div class="input-group-custom">
+                <span class="input-icon"><i class="bi bi-key-fill"></i></span>
+                <input type="password" id="password" name="password"
+                       class="form-input-custom"
+                       placeholder="Enter a password for this clipboard…"
+                       autocomplete="new-password"
+                       value="{{ form_data.password|default:'' }}" />
+                <button type="button" class="btn-icon" id="togglePasswordVisibility"
+                        title="Show/hide password">
+                  <i class="bi bi-eye" id="passwordEyeIcon"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="submit-row">
+              <button type="submit" id="sendBtn" class="btn-send">
+                <span class="btn-send-content">
+                  <i class="bi bi-send-fill me-2"></i>
+                  <span>Send Clipboard</span>
+                </span>
+                <div class="btn-send-loader" style="display:none;">
+                  <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+                  <span>Generating…</span>
+                </div>
+              </button>
+
+              <div class="submit-meta">
+                <span class="submit-meta-item">
+                  <i class="bi bi-shield-check text-success me-1"></i>Max 1 MB text / 5 MB file
+                </span>
+                <span class="submit-meta-item">
+                  <i class="bi bi-lightning text-warning me-1"></i>Instant generation
+                </span>
+              </div>
+            </div>
+
+          </form>
+        </div>
+
+        <!-- Feature Cards -->
+        <div class="row g-3 mt-2 feature-cards animate-fade-in delay-3">
+          <div class="col-md-4">
+            <div class="feature-card">
+              <div class="feature-icon feature-icon--blue">
+                <i class="bi bi-qr-code-scan"></i>
+              </div>
+              <h3 class="feature-title">QR Code</h3>
+              <p class="feature-desc">Scan the QR with any phone camera to instantly receive the clipboard contents or download files.</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="feature-card">
+              <div class="feature-icon feature-icon--purple">
+                <i class="bi bi-hash"></i>
+              </div>
+              <h3 class="feature-title">Short Code</h3>
+              <p class="feature-desc">Share a 6-character code for quick manual entry on any device.</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="feature-card">
+              <div class="feature-icon feature-icon--green">
+                <i class="bi bi-fire"></i>
+              </div>
+              <h3 class="feature-title">One-Time</h3>
+              <p class="feature-desc">Enable burn-after-read mode for sensitive content and files that self-destruct.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// ── Paste Button ────────────────────────────────────────────────
+document.getElementById('pasteBtn')?.addEventListener('click', async () => {
+  try {
+    const text = await navigator.clipboard.readText();
+    const ta = document.getElementById('content');
+    ta.value = text;
+    ta.dispatchEvent(new Event('input'));
+    showToast('Pasted from clipboard!', 'success');
+  } catch (e) {
+    showToast('Could not access clipboard. Please paste manually.', 'warning');
+  }
+});
+
+// ── Clear Button ────────────────────────────────────────────────
+document.getElementById('clearBtn')?.addEventListener('click', () => {
+  const ta = document.getElementById('content');
+  ta.value = '';
+  ta.dispatchEvent(new Event('input'));
+  ta.focus();
+  // Clear file
+  const fileInput = document.getElementById('fileInput');
+  if (fileInput) fileInput.value = '';
+  document.getElementById('selectedFileName').classList.add('d-none');
+});
+
+// ── File Drag & Drop ────────────────────────────────────────────
+const dragDropArea = document.getElementById('dragDropArea');
+const fileInput = document.getElementById('fileInput');
+const selectedFileName = document.getElementById('selectedFileName');
+const fileNameSpan = document.getElementById('fileNameSpan');
+const removeFileBtn = document.getElementById('removeFileBtn');
+
+dragDropArea?.addEventListener('click', () => {
+  fileInput.click();
+});
+
+fileInput?.addEventListener('change', (e) => {
+  if (fileInput.files.length > 0) {
+    showFile(fileInput.files[0]);
+  }
+});
+
+dragDropArea?.addEventListener('dragover', (e) => {
+  e.preventDefault();
+  dragDropArea.style.borderColor = 'var(--accent-primary)';
+  dragDropArea.style.background = 'rgba(108, 99, 255, 0.05)';
+});
+
+dragDropArea?.addEventListener('dragleave', (e) => {
+  e.preventDefault();
+  dragDropArea.style.borderColor = 'var(--border-subtle)';
+  dragDropArea.style.background = 'var(--bg-input)';
+});
+
+dragDropArea?.addEventListener('drop', (e) => {
+  e.preventDefault();
+  dragDropArea.style.borderColor = 'var(--border-subtle)';
+  dragDropArea.style.background = 'var(--bg-input)';
+  
+  if (e.dataTransfer.files.length > 0) {
+    fileInput.files = e.dataTransfer.files;
+    showFile(e.dataTransfer.files[0]);
+  }
+});
+
+removeFileBtn?.addEventListener('click', (e) => {
+  e.stopPropagation(); // prevent opening file browser
+  fileInput.value = '';
+  selectedFileName.classList.add('d-none');
+  showToast('File removed', 'info');
+});
+
+function showFile(file) {
+  // Max size check: 5MB
+  if (file.size > 5 * 1024 * 1024) {
+    showToast('File exceeds 5 MB limit.', 'danger');
+    fileInput.value = '';
+    selectedFileName.classList.add('d-none');
+    return;
+  }
+  fileNameSpan.textContent = `${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+  selectedFileName.classList.remove('d-none');
+}
+
+// ── Password Toggle ─────────────────────────────────────────────
+const pwToggle = document.getElementById('passwordToggle');
+const pwWrapper = document.getElementById('passwordFieldWrapper');
+pwToggle?.addEventListener('change', () => {
+  pwWrapper.style.display = pwToggle.checked ? 'block' : 'none';
+  if (pwToggle.checked) {
+    document.getElementById('password')?.focus();
+  }
+});
+
+// ── Password Visibility ─────────────────────────────────────────
+document.getElementById('togglePasswordVisibility')?.addEventListener('click', () => {
+  const pwInput = document.getElementById('password');
+  const eyeIcon = document.getElementById('passwordEyeIcon');
+  if (pwInput.type === 'password') {
+    pwInput.type = 'text';
+    eyeIcon.className = 'bi bi-eye-slash';
+  } else {
+    pwInput.type = 'password';
+    eyeIcon.className = 'bi bi-eye';
+  }
+});
+
+// ── Form Submit Animation ───────────────────────────────────────
+document.getElementById('sendForm')?.addEventListener('submit', (e) => {
+  const content = document.getElementById('content').value.trim();
+  const fileSelected = fileInput && fileInput.files.length > 0;
+  
+  if (!content && !fileSelected) {
+    e.preventDefault();
+    showToast('Please enter some text or select a file to share.', 'danger');
+    document.getElementById('content').focus();
+    return;
+  }
+  
+  const btn = document.getElementById('sendBtn');
+  btn.querySelector('.btn-send-content').style.display = 'none';
+  btn.querySelector('.btn-send-loader').style.display = 'flex';
+  btn.disabled = true;
+});
+
+// ── Fullscreen Textarea ─────────────────────────────────────────
+document.getElementById('fullscreenBtn')?.addEventListener('click', () => {
+  const wrapper = document.querySelector('.textarea-wrapper');
+  wrapper.classList.toggle('fullscreen-mode');
+  const icon = document.querySelector('#fullscreenBtn i');
+  icon.className = wrapper.classList.contains('fullscreen-mode')
+    ? 'bi bi-fullscreen-exit' : 'bi bi-fullscreen';
+});
+
+// ── Initialize tooltips ─────────────────────────────────────────
+document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => {
+  new bootstrap.Tooltip(el);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,317 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if clipboard %}easedtool — {{ clipboard.code }}{% elif password_required %}easedtool — Password Required{% else %}easedtool — Not Found{% endif %}{% endblock %}
+
+{% block content %}
+<section class="view-section">
+  <div class="hero-bg-orb orb-1"></div>
+  <div class="hero-bg-orb orb-2"></div>
+
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-9 col-xl-8">
+
+        <!-- ── Error State ─────────────────────────────────── -->
+        {% if error %}
+        <div class="error-state-card glass-card animate-slide-up text-center">
+          <div class="error-state-icon">
+            {% if 'expired' in error|lower %}
+              <i class="bi bi-hourglass-bottom"></i>
+            {% else %}
+              <i class="bi bi-search"></i>
+            {% endif %}
+          </div>
+          <h1 class="error-state-title">
+            {% if 'expired' in error|lower %}Clipboard Expired{% else %}Not Found{% endif %}
+          </h1>
+          <p class="error-state-desc">{{ error }}</p>
+          {% if code %}
+          <p class="text-muted small">Code: <strong class="text-primary">{{ code }}</strong></p>
+          {% endif %}
+          <div class="d-flex gap-3 justify-content-center mt-4">
+            <a href="{% url 'clipboard:home' %}" class="btn-primary-action">
+              <i class="bi bi-plus me-2"></i> Create New
+            </a>
+            <a href="{% url 'clipboard:receive' %}" class="btn-secondary-action">
+              <i class="bi bi-keyboard me-2"></i> Try Another Code
+            </a>
+          </div>
+        </div>
+
+        <!-- ── Password Required State ─────────────────────── -->
+        {% elif password_required %}
+        <div class="glass-card password-card animate-slide-up text-center">
+          <div class="password-lock-icon">
+            <i class="bi bi-lock-fill"></i>
+          </div>
+          <h1 class="section-title">Password Required</h1>
+          <p class="section-subtitle">This clipboard is protected. Enter the password to access it.</p>
+
+          {% if password_error %}
+          <div class="alert glass-alert alert-danger mb-4" role="alert">
+            <i class="bi bi-x-circle me-2"></i> {{ password_error }}
+          </div>
+          {% endif %}
+
+          <form method="POST" class="password-form" novalidate>
+            {% csrf_token %}
+            <div class="input-group-custom">
+              <span class="input-icon"><i class="bi bi-key-fill"></i></span>
+              <input type="password" name="password" class="form-input-custom"
+                     placeholder="Enter password…"
+                     autocomplete="current-password"
+                     autofocus
+                     required />
+              <button type="button" class="btn-icon" onclick="togglePwVisibility(this)">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+            <button type="submit" class="btn-send mt-4 w-100">
+              <i class="bi bi-unlock me-2"></i> Access Clipboard
+            </button>
+          </form>
+        </div>
+
+        <!-- ── Clipboard Content State ──────────────────────── -->
+        {% elif clipboard %}
+
+        <!-- Success Header -->
+        <div class="view-header animate-slide-down">
+          <div class="view-header-left">
+            <div class="view-badge">
+              <i class="bi bi-clipboard2-check me-2"></i>
+              Clipboard Received
+            </div>
+            <h1 class="view-title">Code: <span class="code-highlight">{{ clipboard.code }}</span></h1>
+          </div>
+          <div class="view-header-actions">
+            <a href="{% url 'clipboard:home' %}" class="btn-ghost-sm">
+              <i class="bi bi-plus me-1"></i> New
+            </a>
+          </div>
+        </div>
+
+        <div class="row g-4">
+          <!-- Content Area -->
+          <div class="col-lg-8">
+
+            <!-- File Attachment Preview / Download Card -->
+            {% if clipboard.file %}
+            <div class="glass-card mb-4 animate-slide-up text-center p-4">
+              <div class="file-view-icon-wrapper mb-3">
+                {% if clipboard.is_image %}
+                  <img src="{{ clipboard.file.url }}" alt="{{ clipboard.file_name }}" class="img-fluid rounded border border-secondary" style="max-height: 400px; box-shadow: var(--shadow-md);" />
+                {% else %}
+                  <i class="bi bi-file-earmark-arrow-down text-info" style="font-size: 3.5rem;"></i>
+                {% endif %}
+              </div>
+              <h3 class="h6 text-white mb-2 text-truncate" style="max-width: 100%;">{{ clipboard.file_name }}</h3>
+              <p class="text-muted small mb-3">File Size: {{ clipboard.file_size|filesizeformat }}</p>
+
+              <a href="{{ clipboard.file.url }}" download class="btn-send px-4 py-2 text-decoration-none inline-block">
+                <i class="bi bi-download me-2"></i> Download File
+              </a>
+            </div>
+            {% endif %}
+
+            <!-- Text Content Card (only show if content exists) -->
+            {% if clipboard.content %}
+            <div class="glass-card content-view-card animate-slide-up">
+              <div class="content-view-header">
+                <div class="d-flex align-items-center gap-2">
+                  <i class="bi bi-file-text text-primary"></i>
+                  <span class="content-view-label">Clipboard Content</span>
+                  <span class="content-length-badge">{{ clipboard.content|length|stringformat:"d" }} chars</span>
+                </div>
+                <div class="content-view-actions">
+                  <button class="btn-icon" id="syntaxHighlightBtn" title="Toggle syntax highlight">
+                    <i class="bi bi-code"></i>
+                  </button>
+                  <button class="btn-icon" id="wrapToggleBtn" title="Toggle word wrap">
+                    <i class="bi bi-text-wrap"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Clipboard Text Display -->
+              <div class="content-display-wrapper" id="contentWrapper">
+                <pre class="content-display" id="clipboardContent">{{ clipboard.content }}</pre>
+              </div>
+
+              <!-- Copy Button -->
+              <button class="btn-copy-content w-100 mt-3" id="copyContentBtn"
+                      data-copy="{{ clipboard.content|escapejs }}">
+                <i class="bi bi-clipboard-check me-2"></i> Copy to Clipboard
+              </button>
+            </div>
+            {% endif %}
+
+          </div>
+
+          <!-- Right Sidebar -->
+          <div class="col-lg-4">
+
+            <!-- Meta Card -->
+            <div class="glass-card meta-card animate-slide-up delay-1">
+              <div class="result-card-header">
+                <i class="bi bi-info-circle me-2 text-info"></i>
+                <span>Details</span>
+              </div>
+
+              <div class="meta-list">
+                <div class="meta-list-item">
+                  <span class="meta-list-label"><i class="bi bi-hash me-1"></i>Code</span>
+                  <span class="meta-list-value code-mono">{{ clipboard.code }}</span>
+                </div>
+                <div class="meta-list-item">
+                  <span class="meta-list-label"><i class="bi bi-eye me-1"></i>Views</span>
+                  <span class="meta-list-value">{{ clipboard.views }}</span>
+                </div>
+                <div class="meta-list-item">
+                  <span class="meta-list-label"><i class="bi bi-clock me-1"></i>Created</span>
+                  <span class="meta-list-value">{{ clipboard.created_at|date:"M d, H:i" }}</span>
+                </div>
+                <div class="meta-list-item">
+                  <span class="meta-list-label"><i class="bi bi-hourglass me-1"></i>Expires</span>
+                  <span class="meta-list-value">
+                    {% if clipboard.expires_at %}
+                      <span class="expiry-countdown" data-expires="{{ clipboard.expires_at|date:'c' }}">
+                        {{ clipboard.expires_at|date:"M d, H:i" }}
+                      </span>
+                    {% else %}
+                      <span class="badge-never">Never</span>
+                    {% endif %}
+                  </span>
+                </div>
+                {% if clipboard.delete_after_read %}
+                <div class="meta-list-item">
+                  <span class="meta-list-label"><i class="bi bi-fire me-1"></i>One-Time</span>
+                  <span class="badge bg-danger rounded-pill">Deleted after read</span>
+                </div>
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- Share Card -->
+            <div class="glass-card meta-card mt-3 animate-slide-up delay-2">
+              <div class="result-card-header">
+                <i class="bi bi-share me-2 text-success"></i>
+                <span>Share</span>
+              </div>
+
+              <div class="share-url-mini">
+                <span class="share-url-mini-text">{{ share_url }}</span>
+              </div>
+
+              <button class="btn-copy-link w-100 mt-2" id="copyShareLinkBtn"
+                      data-copy="{{ share_url }}">
+                <i class="bi bi-clipboard me-2"></i> Copy Share Link
+              </button>
+            </div>
+
+            <!-- Download Card (only if has text content) -->
+            {% if clipboard.content %}
+            <div class="glass-card meta-card mt-3 animate-slide-up delay-2">
+              <div class="result-card-header">
+                <i class="bi bi-download me-2 text-warning"></i>
+                <span>Download</span>
+              </div>
+              <div class="d-flex flex-column gap-2">
+                <a href="{% url 'clipboard:download' clipboard.code 'txt' %}"
+                   class="btn-download">
+                  <i class="bi bi-file-text me-2"></i> TXT
+                </a>
+                <a href="{% url 'clipboard:download' clipboard.code 'json' %}"
+                   class="btn-download">
+                  <i class="bi bi-filetype-json me-2"></i> JSON
+                </a>
+              </div>
+            </div>
+            {% endif %}
+
+          </div>
+        </div>
+        {% endif %}
+
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+{% if clipboard %}
+// ── Copy Content ────────────────────────────────────────────────
+const contentBtn = document.getElementById('copyContentBtn');
+contentBtn?.addEventListener('click', () => {
+  const text = document.getElementById('clipboardContent')?.textContent || '';
+  navigator.clipboard.writeText(text).then(() => {
+    contentBtn.innerHTML = '<i class="bi bi-check2 me-2"></i> Copied!';
+    contentBtn.classList.add('copied');
+    showToast('Clipboard content copied!', 'success');
+    setTimeout(() => {
+      contentBtn.innerHTML = '<i class="bi bi-clipboard-check me-2"></i> Copy to Clipboard';
+      contentBtn.classList.remove('copied');
+    }, 2500);
+  }).catch(() => showToast('Copy failed. Please select and copy manually.', 'danger'));
+});
+
+// ── Copy Share Link ─────────────────────────────────────────────
+document.getElementById('copyShareLinkBtn')?.addEventListener('click', () => {
+  copyToClipboard("{{ share_url }}", 'copyShareLinkBtn', 'Link copied!');
+});
+
+// ── Syntax Highlighting ─────────────────────────────────────────
+let hlApplied = false;
+document.getElementById('syntaxHighlightBtn')?.addEventListener('click', () => {
+  const el = document.getElementById('clipboardContent');
+  if (!hlApplied) {
+    hljs.highlightElement(el);
+    hlApplied = true;
+    showToast('Syntax highlighting applied!', 'success');
+  } else {
+    location.reload();
+  }
+});
+
+// ── Word Wrap Toggle ────────────────────────────────────────────
+document.getElementById('wrapToggleBtn')?.addEventListener('click', () => {
+  const el = document.getElementById('clipboardContent');
+  const isWrapped = el.style.whiteSpace === 'pre-wrap';
+  el.style.whiteSpace = isWrapped ? 'pre' : 'pre-wrap';
+  el.style.overflowX = isWrapped ? 'auto' : 'hidden';
+});
+
+// ── Expiry Countdown ────────────────────────────────────────────
+const countdownEl = document.querySelector('.expiry-countdown');
+if (countdownEl) {
+  const expiresAt = new Date(countdownEl.dataset.expires);
+  function updateCountdown() {
+    const diff = expiresAt - new Date();
+    if (diff <= 0) {
+      countdownEl.textContent = 'Expired';
+      countdownEl.classList.add('text-danger');
+      return;
+    }
+    const h = Math.floor(diff / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    countdownEl.textContent = `${h}h ${m}m ${s}s`;
+  }
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+}
+{% endif %}
+
+// ── Password visibility toggle ──────────────────────────────────
+function togglePwVisibility(btn) {
+  const input = btn.closest('.input-group-custom')?.querySelector('input');
+  if (!input) return;
+  const isHidden = input.type === 'password';
+  input.type = isHidden ? 'text' : 'password';
+  btn.querySelector('i').className = isHidden ? 'bi bi-eye-slash' : 'bi bi-eye';
+}
+</script>
+{% endblock %}
