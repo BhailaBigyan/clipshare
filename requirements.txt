@@ -34,3 +34,6 @@ whitenoise==6.7.0                # Static file serving for production
 
 # ── Development Tools ────────────────────────────────────────
 django-extensions==3.2.3         # Extra management commands
+
+
+gunicorn==23.0.0
