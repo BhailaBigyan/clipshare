@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}easedtool — Client-Side Image Compressor{% endblock %}
+
+{% block content %}
+<section class="compressor-section py-5">
+  <div class="hero-bg-orb orb-1"></div>
+  <div class="hero-bg-orb orb-2"></div>
+
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-10">
+
+        <!-- Header -->
+        <div class="text-center mb-5 animate-slide-up">
+          <div class="section-icon-wrapper">
+            <div class="section-icon" style="background: rgba(76, 201, 240, 0.1); color: #4cc9f0;">
+              <i class="bi bi-file-earmark-image"></i>
+            </div>
+          </div>
+          <h1 class="section-title">Image Compressor</h1>
+          <p class="section-subtitle">
+            Compress JPG, PNG, and WebP images locally in your browser. Maximum privacy — files never leave your device.
+          </p>
+        </div>
+
+        <!-- Compressor Card -->
+        <div class="glass-card animate-slide-up delay-1">
+          <!-- Upload Area -->
+          <div class="drag-drop-area text-center py-5" id="compressorDragArea" style="border: 2px dashed var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-input); transition: all 0.3s ease; cursor: pointer;">
+            <input type="file" id="imageInput" accept="image/jpeg, image/png, image/webp" class="d-none" />
+            <div class="drag-drop-inner">
+              <i class="bi bi-images text-primary fs-1 mb-3 d-block"></i>
+              <div class="drag-drop-text text-secondary fs-5">
+                <strong>Drag &amp; drop</strong> your image here or <span class="text-primary" style="text-decoration: underline;">browse</span>
+              </div>
+              <div class="text-muted small mt-2">Supports JPEG, PNG, WEBP (Max 15MB)</div>
+            </div>
+          </div>
+
+          <!-- Settings & Output (Hidden until image loaded) -->
+          <div id="compressorControls" class="d-none mt-4 pt-4 border-top border-secondary">
+            <div class="row g-4">
+              <!-- Left: Controls -->
+              <div class="col-md-5">
+                <h3 class="h5 text-white mb-3"><i class="bi bi-sliders me-1"></i> Settings</h3>
+
+                <!-- Quality Slider -->
+                <div class="mb-4">
+                  <div class="d-flex justify-content-between option-label mb-2">
+                    <span>Compression Quality</span>
+                    <span id="qualityVal" class="text-primary fw-bold">80%</span>
+                  </div>
+                  <input type="range" class="form-range" id="qualityRange" min="10" max="100" value="80" />
+                  <span class="text-muted small">Lower quality yields smaller file sizes.</span>
+                </div>
+
+                <!-- Info Metrics -->
+                <div class="glass-card bg-dark-subtle p-3 mb-4">
+                  <h4 class="h6 text-secondary mb-3"><i class="bi bi-activity me-1"></i> File Metrics</h4>
+                  <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted small">Original Size:</span>
+                    <span id="origSize" class="text-white fw-semibold">-</span>
+                  </div>
+                  <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted small">Compressed Size:</span>
+                    <span id="compSize" class="text-success fw-bold">-</span>
+                  </div>
+                  <div class="d-flex justify-content-between">
+                    <span class="text-muted small">Space Saved:</span>
+                    <span id="savedPct" class="badge bg-success">-</span>
+                  </div>
+                </div>
+
+                <!-- Actions -->
+                <button class="btn-send w-100 mb-2" id="downloadCompBtn">
+                  <i class="bi bi-download me-2"></i> Download Compressed Image
+                </button>
+                <button class="btn-secondary-action w-100" id="resetBtn">
+                  <i class="bi bi-arrow-counterclockwise me-2"></i> Choose Another Image
+                </button>
+              </div>
+
+              <!-- Right: Previews -->
+              <div class="col-md-7">
+                <h3 class="h5 text-white mb-3"><i class="bi bi-eye me-1"></i> Interactive Preview</h3>
+                <div class="preview-tabs d-flex gap-2 mb-3">
+                  <button class="btn btn-sm btn-outline-primary active" id="tabComp">Compressed Preview</button>
+                  <button class="btn btn-sm btn-outline-secondary" id="tabOrig">Original Preview</button>
+                </div>
+
+                <div class="preview-container text-center p-3" style="background: rgba(0,0,0,0.4); border-radius: var(--radius-md); overflow: hidden; min-height: 250px; display: flex; align-items: center; justify-content: center;">
+                  <img id="imagePreview" class="img-fluid rounded" style="max-height: 380px; box-shadow: 0 4px 15px rgba(0,0,0,0.5);" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const dragArea = document.getElementById('compressorDragArea');
+  const input = document.getElementById('imageInput');
+  const controls = document.getElementById('compressorControls');
+  
+  const qualityRange = document.getElementById('qualityRange');
+  const qualityVal = document.getElementById('qualityVal');
+  
+  const origSizeSpan = document.getElementById('origSize');
+  const compSizeSpan = document.getElementById('compSize');
+  const savedPctSpan = document.getElementById('savedPct');
+  
+  const previewImg = document.getElementById('imagePreview');
+  const tabComp = document.getElementById('tabComp');
+  const tabOrig = document.getElementById('tabOrig');
+  
+  const downloadBtn = document.getElementById('downloadCompBtn');
+  const resetBtn = document.getElementById('resetBtn');
+
+  let activeFile = null;
+  let originalImage = new Image();
+  let originalSrc = '';
+  let compressedSrc = '';
+  let activePreviewMode = 'comp'; // 'comp' or 'orig'
+
+  // Drag and drop events
+  dragArea.addEventListener('click', () => input.click());
+  
+  input.addEventListener('change', (e) => {
+    if (input.files.length > 0) loadFile(input.files[0]);
+  });
+  
+  dragArea.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dragArea.style.borderColor = 'var(--accent-primary)';
+    dragArea.style.background = 'rgba(76, 201, 240, 0.05)';
+  });
+  
+  dragArea.addEventListener('dragleave', (e) => {
+    e.preventDefault();
+    dragArea.style.borderColor = 'var(--border-subtle)';
+    dragArea.style.background = 'var(--bg-input)';
+  });
+  
+  dragArea.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dragArea.style.borderColor = 'var(--border-subtle)';
+    dragArea.style.background = 'var(--bg-input)';
+    if (e.dataTransfer.files.length > 0) loadFile(e.dataTransfer.files[0]);
+  });
+
+  function formatSize(bytes) {
+    if (bytes < 1024) return bytes + ' Bytes';
+    if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / 1048576).toFixed(2) + ' MB';
+  }
+
+  function loadFile(file) {
+    if (!file.type.match('image.*')) {
+      showToast('Please upload an image file.', 'danger');
+      return;
+    }
+    activeFile = file;
+    origSizeSpan.textContent = formatSize(file.size);
+    
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      originalSrc = e.target.result;
+      originalImage.onload = () => {
+        dragArea.classList.add('d-none');
+        controls.classList.remove('d-none');
+        compressImage();
+      };
+      originalImage.src = originalSrc;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function compressImage() {
+    const quality = parseInt(qualityRange.value) / 100;
+    qualityVal.textContent = Math.round(quality * 100) + '%';
+
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    
+    // Maintain proportions
+    canvas.width = originalImage.naturalWidth;
+    canvas.height = originalImage.naturalHeight;
+    
+    ctx.drawImage(originalImage, 0, 0, canvas.width, canvas.height);
+    
+    // Determine compression format (prefer jpeg to perform actual quality compression)
+    let format = activeFile.type;
+    if (format === 'image/png') {
+      // PNG does not compress via standard canvas quality settings natively unless we convert to JPEG
+      format = 'image/jpeg';
+    }
+    
+    compressedSrc = canvas.toDataURL(format, quality);
+    
+    // Update preview if compressed tab is active
+    if (activePreviewMode === 'comp') {
+      previewImg.src = compressedSrc;
+    }
+
+    // Estimate file size based on base64 content length
+    const head = `data:${format};base64,`;
+    const compBytes = Math.round((compressedSrc.length - head.length) * 3 / 4);
+    compSizeSpan.textContent = formatSize(compBytes);
+
+    // Save metrics
+    const saved = activeFile.size - compBytes;
+    const pct = Math.max(0, Math.round((saved / activeFile.size) * 100));
+    savedPctSpan.textContent = `${pct}% Saved`;
+
+    if (pct <= 0) {
+      savedPctSpan.className = 'badge bg-secondary';
+      savedPctSpan.textContent = 'No reduction';
+    } else {
+      savedPctSpan.className = 'badge bg-success';
+    }
+  }
+
+  qualityRange.addEventListener('input', compressImage);
+
+  // Tabs switching
+  tabComp.addEventListener('click', () => {
+    activePreviewMode = 'comp';
+    tabComp.classList.add('active');
+    tabOrig.classList.remove('active');
+    previewImg.src = compressedSrc;
+  });
+
+  tabOrig.addEventListener('click', () => {
+    activePreviewMode = 'orig';
+    tabOrig.classList.add('active');
+    tabComp.classList.remove('active');
+    previewImg.src = originalSrc;
+  });
+
+  // Download action
+  downloadBtn.addEventListener('click', () => {
+    if (!compressedSrc) return;
+    const link = document.createElement('a');
+    let ext = activeFile.name.split('.').pop();
+    if (ext.toLowerCase() === 'png') ext = 'jpg'; // png converted to jpg
+    
+    const baseName = activeFile.name.substring(0, activeFile.name.lastIndexOf('.'));
+    link.download = `${baseName}_compressed.${ext}`;
+    link.href = compressedSrc;
+    link.click();
+    showToast('Image downloaded successfully!', 'success');
+  });
+
+  // Reset/Choose another
+  resetBtn.addEventListener('click', () => {
+    activeFile = null;
+    originalSrc = '';
+    compressedSrc = '';
+    input.value = '';
+    controls.classList.add('d-none');
+    dragArea.classList.remove('d-none');
+  });
+});
+</script>
+{% endblock %}

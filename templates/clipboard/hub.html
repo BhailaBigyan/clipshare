@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}easedtool — The Ultimate Developer & File Utility Box{% endblock %}
+
+{% block content %}
+<!-- ── Hero Banner Section ──────────────────────────────────────── -->
+<section class="hero-section text-center">
+  <div class="hero-bg-orb orb-1"></div>
+  <div class="hero-bg-orb orb-2"></div>
+  <div class="hero-bg-orb orb-3"></div>
+
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-9">
+        <div class="hero-badge animate-fade-in">
+          <i class="bi bi-cpu-fill me-1 text-primary"></i>
+          Secure • 100% Client-Side Private Utilities • Zero-Lag
+        </div>
+
+        <h1 class="hero-title animate-slide-up mt-3">
+          Explore Developer &amp; File
+          <span class="hero-title-gradient">Utilities</span>
+        </h1>
+
+        <p class="hero-subtitle animate-slide-up delay-1 mx-auto" style="max-width: 650px;">
+          Welcome to <strong>easedtool</strong>. A premium collection of tools designed to simplify your everyday digital tasks. High speed, fully secure, and responsive.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Tool Cards Grid Section ──────────────────────────────────── -->
+<section class="tools-grid-section py-5">
+  <div class="container">
+    <div class="row g-4 justify-content-center">
+
+      <!-- 1. Clipboard & File Share Card -->
+      <div class="col-md-6 col-lg-4 animate-slide-up delay-1">
+        <div class="glass-card tool-card h-100 d-flex flex-column justify-content-between p-4" style="transition: all 0.3s ease; position: relative; overflow: hidden;">
+          <div class="tool-card-glow" style="position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, #6c63ff, #3f37c9);"></div>
+          <div>
+            <div class="feature-icon feature-icon--purple mb-3">
+              <i class="bi bi-clipboard2-pulse-fill"></i>
+            </div>
+            <h3 class="h4 text-white fw-bold mb-2">Online Clipboard</h3>
+            <p class="text-secondary small leading-relaxed mb-4">
+              Transfer copied texts, code snippets, images, and files between devices instantly. Uses secure random codes and SVG QR codes.
+            </p>
+          </div>
+          <a href="{% url 'clipboard:home' %}" class="btn-primary-action w-100 text-center text-decoration-none">
+            Open Clipboard <i class="bi bi-arrow-right-short ms-1"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- 2. Image Compressor Card -->
+      <div class="col-md-6 col-lg-4 animate-slide-up delay-1">
+        <div class="glass-card tool-card h-100 d-flex flex-column justify-content-between p-4" style="transition: all 0.3s ease; position: relative; overflow: hidden;">
+          <div class="tool-card-glow" style="position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, #4cc9f0, #4895ef);"></div>
+          <div>
+            <div class="feature-icon feature-icon--blue mb-3">
+              <i class="bi bi-file-earmark-image-fill"></i>
+            </div>
+            <h3 class="h4 text-white fw-bold mb-2">Image Compressor</h3>
+            <p class="text-secondary small leading-relaxed mb-4">
+              Compress JPEG, PNG, and WebP images. Performed entirely client-side on your device for absolute files privacy.
+            </p>
+          </div>
+          <a href="{% url 'clipboard:image_compressor' %}" class="btn-primary-action w-100 text-center text-decoration-none">
+            Compress Images <i class="bi bi-arrow-right-short ms-1"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- 3. PDF Converter Card -->
+      <!-- <div class="col-md-6 col-lg-4 animate-slide-up delay-2">
+        <div class="glass-card tool-card h-100 d-flex flex-column justify-content-between p-4" style="transition: all 0.3s ease; position: relative; overflow: hidden;">
+          <div class="tool-card-glow" style="position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, #dc3545, #fd7e14);"></div>
+          <div>
+            <div class="feature-icon feature-icon--green mb-3" style="background: rgba(220, 53, 69, 0.1); color: #dc3545;">
+              <i class="bi bi-file-earmark-pdf-fill"></i>
+            </div>
+            <h3 class="h4 text-white fw-bold mb-2">PDF Converter</h3>
+            <p class="text-secondary small leading-relaxed mb-4">
+              Convert raw text, lists, and images directly into standardized PDF files. Fully customizable fonts and instant local generation.
+            </p>
+          </div>
+          <a href="{% url 'clipboard:pdf_converter' %}" class="btn-primary-action w-100 text-center text-decoration-none" style="background: linear-gradient(135deg, #dc3545 0%, #fd7e14 100%);">
+            Convert to PDF <i class="bi bi-arrow-right-short ms-1"></i>
+          </a>
+        </div>
+      </div> -->
+
+      <!-- 4. QR Code Generator Card -->
+      <div class="col-md-6 col-lg-4 animate-slide-up delay-2">
+        <div class="glass-card tool-card h-100 d-flex flex-column justify-content-between p-4" style="transition: all 0.3s ease; position: relative; overflow: hidden;">
+          <div class="tool-card-glow" style="position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, #f72585, #7209b7);"></div>
+          <div>
+            <div class="feature-icon mb-3" style="background: rgba(247, 37, 133, 0.1); color: #f72585;">
+              <i class="bi bi-qr-code"></i>
+            </div>
+            <h3 class="h4 text-white fw-bold mb-2">QR Code Generator</h3>
+            <p class="text-secondary small leading-relaxed mb-4">
+              Create customized QR codes for URLs, text contents, or Wi-Fi configurations. Customize sizes and download as vector SVG files.
+            </p>
+          </div>
+          <a href="{% url 'clipboard:qr_generator' %}" class="btn-primary-action w-100 text-center text-decoration-none" style="background: linear-gradient(135deg, #f72585 0%, #7209b7 100%);">
+            Generate QR <i class="bi bi-arrow-right-short ms-1"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- More Tools coming soon... -->
+      <div class="col-md-6 col-lg-4 animate-slide-up delay-3">
+        <div class="glass-card h-100 d-flex flex-column justify-content-center align-items-center text-center p-4 border border-dashed" style="border: 2px dashed var(--border-subtle) !important; background: transparent;">
+          <i class="bi bi-plus-circle text-muted fs-1 mb-3"></i>
+          <h3 class="h5 text-muted fw-bold mb-1">More Tools Coming</h3>
+          <p class="text-muted small mb-0">We are actively developing more tools. Share your requests!</p>
+          <a href="{% url 'clipboard:feedback' %}" class="text-primary small mt-3 text-decoration-none fw-semibold">
+            Suggest a tool <i class="bi bi-chat-text ms-1"></i>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- Custom card hover effect styles -->
+<style>
+.tool-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+  border-color: rgba(255, 255, 255, 0.15) !important;
+}
+</style>
+{% endblock %}

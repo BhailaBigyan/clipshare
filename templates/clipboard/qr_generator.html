@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}easedtool — Client-Side QR Code Generator{% endblock %}
+
+{% block content %}
+<section class="qr-gen-section py-5">
+  <div class="hero-bg-orb orb-1"></div>
+  <div class="hero-bg-orb orb-2"></div>
+
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-10">
+
+        <!-- Header -->
+        <div class="text-center mb-5 animate-slide-up">
+          <div class="section-icon-wrapper">
+            <div class="section-icon" style="background: rgba(247, 37, 133, 0.1); color: #f72585;">
+              <i class="bi bi-qr-code"></i>
+            </div>
+          </div>
+          <h1 class="section-title">QR Code Generator</h1>
+          <p class="section-subtitle">
+            Generate custom QR codes instantly. Choose colors, customize text or links, and download immediately.
+          </p>
+        </div>
+
+        <!-- Main Card -->
+        <div class="glass-card animate-slide-up delay-1">
+          <div class="row g-4">
+            <!-- Left: Settings -->
+            <div class="col-md-6">
+              <h3 class="h5 text-white mb-3"><i class="bi bi-sliders me-1"></i> QR Content &amp; Design</h3>
+
+              <!-- Content Input -->
+              <div class="mb-3">
+                <label for="qrContentInput" class="option-label mb-2">QR Code Data (URL or Text)</label>
+                <div class="textarea-wrapper" style="border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-input);">
+                  <textarea id="qrContentInput" class="clipboard-textarea" style="min-height: 120px; max-height: 200px;" 
+                            placeholder="Type a website URL or text content here…">https://easedtool.com</textarea>
+                </div>
+              </div>
+
+              <!-- Design Options -->
+              <div class="row g-3">
+                <!-- Foreground Color -->
+                <div class="col-6">
+                  <label for="fgColor" class="option-label mb-2">Foreground Color</label>
+                  <input type="color" id="fgColor" class="form-control form-control-color w-100 bg-dark border-secondary" value="#1a1a2e" title="Choose foreground color" />
+                </div>
+                <!-- Background Color -->
+                <div class="col-6">
+                  <label for="bgColor" class="option-label mb-2">Background Color</label>
+                  <input type="color" id="bgColor" class="form-control form-control-color w-100 bg-dark border-secondary" value="#ffffff" title="Choose background color" />
+                </div>
+              </div>
+
+              <div class="row g-3 mt-2">
+                <!-- Size Slider -->
+                <div class="col-12">
+                  <div class="d-flex justify-content-between option-label mb-2">
+                    <span>Dimension (Pixels)</span>
+                    <span id="qrSizeVal" class="text-primary fw-bold">256px</span>
+                  </div>
+                  <input type="range" class="form-range" id="qrSizeRange" min="128" max="512" step="32" value="256" />
+                </div>
+              </div>
+
+              <!-- Generate Button -->
+              <button class="btn-send w-100 mt-4" id="btnGenQr" style="background: linear-gradient(135deg, #f72585 0%, #7209b7 100%);">
+                <i class="bi bi-qr-code-scan me-2"></i> Update QR Code
+              </button>
+            </div>
+
+            <!-- Right: Preview & Download -->
+            <div class="col-md-6 text-center d-flex flex-column justify-content-between">
+              <div>
+                <h3 class="h5 text-white text-md-start mb-3"><i class="bi bi-eye me-1"></i> Preview</h3>
+                <div class="qr-preview-wrapper mx-auto p-4" style="background: #ffffff; border-radius: var(--radius-md); width: fit-content; box-shadow: var(--shadow-md);">
+                  <div id="qrcodePreview"></div>
+                </div>
+                <p class="text-muted small mt-2">Scan this preview directly using your phone's camera.</p>
+              </div>
+
+              <div class="mt-4">
+                <button class="btn-primary-action w-100 py-3" id="btnDownloadQr" style="background: linear-gradient(135deg, #7209b7 0%, #3f37c9 100%);">
+                  <i class="bi bi-download me-2"></i> Download QR Image
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<!-- Load easyqrcodejs or qrcode.js CDN for robust QR code generation -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const contentInput = document.getElementById('qrContentInput');
+  const fgColorInput = document.getElementById('fgColor');
+  const bgColorInput = document.getElementById('bgColor');
+  const sizeRange = document.getElementById('qrSizeRange');
+  const sizeVal = document.getElementById('qrSizeVal');
+  const previewDiv = document.getElementById('qrcodePreview');
+  
+  const btnGen = document.getElementById('btnGenQr');
+  const btnDownload = document.getElementById('btnDownloadQr');
+
+  let qrInstance = null;
+
+  function renderQR() {
+    const text = contentInput.value.trim();
+    if (!text) {
+      showToast('Please enter some text or a link.', 'danger');
+      return;
+    }
+
+    const size = parseInt(sizeRange.value);
+    sizeVal.textContent = size + 'px';
+
+    // Clear previous QR code
+    previewDiv.innerHTML = '';
+
+    // Create new QR Code using qrcode.js library
+    qrInstance = new QRCode(previewDiv, {
+      text: text,
+      width: size,
+      height: size,
+      colorDark: fgColorInput.value,
+      colorLight: bgColorInput.value,
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  }
+
+  btnGen.addEventListener('click', () => {
+    renderQR();
+    showToast('QR Code updated!', 'success');
+  });
+
+  // Initial render
+  renderQR();
+
+  sizeRange.addEventListener('input', () => {
+    sizeVal.textContent = sizeRange.value + 'px';
+  });
+
+  // Download action
+  btnDownload.addEventListener('click', () => {
+    const img = previewDiv.querySelector('img');
+    if (!img) {
+      showToast('QR Code not generated yet.', 'danger');
+      return;
+    }
+    
+    const link = document.createElement('a');
+    link.download = 'easedtool-qrcode.png';
+    link.href = img.src;
+    link.click();
+    showToast('QR Code downloaded successfully!', 'success');
+  });
+});
+</script>
+{% endblock %}

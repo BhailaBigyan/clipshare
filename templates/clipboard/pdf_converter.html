@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}easedtool — Client-Side PDF Converter{% endblock %}
+
+{% block content %}
+<section class="pdf-section py-5">
+  <div class="hero-bg-orb orb-1"></div>
+  <div class="hero-bg-orb orb-2"></div>
+
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-10">
+
+        <!-- Header -->
+        <div class="text-center mb-5 animate-slide-up">
+          <div class="section-icon-wrapper">
+            <div class="section-icon" style="background: rgba(220, 53, 69, 0.1); color: #dc3545;">
+              <i class="bi bi-file-earmark-pdf"></i>
+            </div>
+          </div>
+          <h1 class="section-title">PDF Converter</h1>
+          <p class="section-subtitle">
+            Convert text and notes directly into a download-ready PDF document. Private client-side creation.
+          </p>
+        </div>
+
+        <!-- Main Card -->
+        <div class="glass-card animate-slide-up delay-1">
+          <div class="row g-4">
+            <!-- Left: Text Editor -->
+            <div class="col-md-7">
+              <h3 class="h5 text-white mb-3"><i class="bi bi-pencil-square me-1"></i> Edit Document Content</h3>
+              
+              <div class="textarea-wrapper" style="border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-input);">
+                <textarea id="pdfTextInput" class="clipboard-textarea" style="min-height: 380px; max-height: 600px;" 
+                          placeholder="Type or paste your document content here…"></textarea>
+              </div>
+            </div>
+
+            <!-- Right: Settings & Actions -->
+            <div class="col-md-5 d-flex flex-column justify-content-between">
+              <div>
+                <h3 class="h5 text-white mb-3"><i class="bi bi-gear-fill me-1"></i> Page &amp; Layout Settings</h3>
+
+                <!-- Title Input -->
+                <div class="mb-3">
+                  <label for="pdfTitle" class="option-label mb-2">Document Title (Header)</label>
+                  <div class="input-group-custom">
+                    <span class="input-icon"><i class="bi bi-fonts"></i></span>
+                    <input type="text" id="pdfTitle" class="form-input-custom" placeholder="e.g. My Notes" value="Document Title" />
+                  </div>
+                </div>
+
+                <!-- Font Size Selector -->
+                <div class="mb-3">
+                  <label for="pdfFontSize" class="option-label mb-2">Font Size</label>
+                  <select id="pdfFontSize" class="form-select bg-dark text-white border-secondary">
+                    <option value="12">Small (12pt)</option>
+                    <option value="14" selected>Standard (14pt)</option>
+                    <option value="16">Medium (16pt)</option>
+                    <option value="20">Large (20pt)</option>
+                  </select>
+                </div>
+
+                <!-- Page Orientation -->
+                <div class="mb-4">
+                  <label class="option-label mb-2">Page Orientation</label>
+                  <div class="d-flex gap-3">
+                    <div class="form-check">
+                      <input class="form-check-input" type="radio" name="orientation" id="orientPortrait" value="portrait" checked />
+                      <label class="form-check-label text-white" for="orientPortrait">Portrait</label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input" type="radio" name="orientation" id="orientLandscape" value="landscape" />
+                      <label class="form-check-label text-white" for="orientLandscape">Landscape</label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Action buttons -->
+              <div class="mt-4">
+                <button class="btn-send w-100 py-3 mb-2" id="btnGeneratePdf" style="background: linear-gradient(135deg, #dc3545 0%, #fd7e14 100%);">
+                  <i class="bi bi-file-pdf me-2"></i> Export &amp; Download PDF
+                </button>
+                <button class="btn-secondary-action w-100" id="btnClearPdf">
+                  <i class="bi bi-trash me-2"></i> Clear Text
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<!-- Load jsPDF client side library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const btnGenerate = document.getElementById('btnGeneratePdf');
+  const btnClear = document.getElementById('btnClearPdf');
+  const textInput = document.getElementById('pdfTextInput');
+  const docTitleInput = document.getElementById('pdfTitle');
+  const fontSizeSelect = document.getElementById('pdfFontSize');
+
+  btnGenerate.addEventListener('click', () => {
+    const textContent = textInput.value.trim();
+    if (!textContent) {
+      showToast('Please enter some text to convert.', 'danger');
+      return;
+    }
+
+    const { jsPDF } = window.jspdf;
+    const orientation = document.querySelector('input[name="orientation"]:checked').value;
+    const doc = new jsPDF({
+      orientation: orientation,
+      unit: 'mm',
+      format: 'a4'
+    });
+
+    const docTitle = docTitleInput.value.trim() || 'Document';
+    const fontSize = parseInt(fontSizeSelect.value);
+
+    // Margins and dimensions
+    const margin = 20;
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const maxTextWidth = pageWidth - (margin * 2);
+
+    // Write title header
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(22);
+    doc.text(docTitle, margin, 25);
+    
+    // Horizontal divider line
+    doc.setDrawColor(220, 53, 69);
+    doc.setLineWidth(0.5);
+    doc.line(margin, 28, pageWidth - margin, 28);
+
+    // Write content text
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(fontSize);
+    
+    // Auto wrap text
+    const splitText = doc.splitTextToSize(textContent, maxTextWidth);
+    let yPos = 38;
+    const pageHeight = doc.internal.pageSize.getHeight();
+
+    // Draw multi-line text with auto pagination
+    for (let i = 0; i < splitText.length; i++) {
+      if (yPos + (fontSize * 0.4) > pageHeight - margin) {
+        doc.addPage();
+        yPos = margin;
+      }
+      doc.text(splitText[i], margin, yPos);
+      yPos += (fontSize * 0.7); // line height spacing
+    }
+
+    // Save/Download file
+    const safeTitle = docTitle.toLowerCase().replace(/[^a-z0-9]/g, '_');
+    doc.save(`${safeTitle}.pdf`);
+    showToast('PDF downloaded successfully!', 'success');
+  });
+
+  btnClear.addEventListener('click', () => {
+    textInput.value = '';
+    textInput.focus();
+  });
+});
+</script>
+{% endblock %}

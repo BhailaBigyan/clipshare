@@ -89,6 +89,10 @@
 
             <!-- Action Buttons (top-right) -->
             <div class="card-header-actions">
+              <!-- ADDED RECEIVE BUTTON HERE -->
+              <a href="{% url 'clipboard:receive' %}" class="btn-ghost text-decoration-none {% if '/receive/' in request.path %}active{% endif %}" title="Receive File/Text">
+                <i class="bi bi-download me-1"></i> Receive
+              </a>
               <button type="button" class="btn-ghost" id="pasteBtn" title="Paste from clipboard">
                 <i class="bi bi-clipboard-plus me-1"></i> Paste
               </button>

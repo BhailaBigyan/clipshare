@@ -2,7 +2,8 @@
 {% load static %}
 
 {% block title %}easedtool — Receive Clipboard{% endblock %}
-{% block meta_description %}Enter a clipboard code or scan a QR code to instantly receive shared text/files on easedtool.{% endblock %}
+{% block meta_description %}Enter a clipboard code or scan a QR code to instantly receive shared text/files on
+easedtool.{% endblock %}
 
 {% block content %}
 <section class="receive-section">
@@ -36,9 +37,16 @@
 
         <!-- Code Input Card -->
         <div class="glass-card receive-card animate-slide-up delay-1">
-          <div class="result-card-header mb-4">
+          <div class="result-card-header mb-4 d-flex align-items-center">
             <i class="bi bi-keyboard me-2 text-primary"></i>
             <span>Enter Code</span>
+
+            <!-- Added ms-auto to push to the right, and updated the icon/title for clarity -->
+            <a href="{% url 'clipboard:home' %}"
+              class="btn-ghost text-decoration-none ms-auto {% if '/' == request.path %}active{% endif %}"
+              title="Send File/Text">
+              <i class="bi bi-send me-1"></i> Send
+            </a>
           </div>
 
           <form method="POST" action="{% url 'clipboard:receive' %}" id="receiveForm" novalidate>
@@ -48,18 +56,9 @@
             <div class="code-input-wrapper">
               <div class="code-input-group">
                 <span class="code-input-icon"><i class="bi bi-hash"></i></span>
-                <input
-                  type="text"
-                  id="code"
-                  name="code"
-                  class="code-input-field"
-                  placeholder="e.g. A91KXT"
-                  maxlength="10"
-                  autocomplete="off"
-                  autocapitalize="characters"
-                  spellcheck="false"
-                  aria-label="Clipboard code"
-                  required />
+                <input type="text" id="code" name="code" class="code-input-field" placeholder="e.g. A91KXT"
+                  maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false"
+                  aria-label="Clipboard code" required />
                 <button type="button" class="btn-icon scan-icon" id="qrScanHint" title="Scan QR with phone camera">
                   <i class="bi bi-qr-code-scan"></i>
                 </button>
@@ -125,30 +124,30 @@
 
 {% block extra_scripts %}
 <script>
-// ── Auto-uppercase code input ───────────────────────────────────
-const codeInput = document.getElementById('code');
-codeInput?.addEventListener('input', (e) => {
-  e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-});
+  // ── Auto-uppercase code input ───────────────────────────────────
+  const codeInput = document.getElementById('code');
+  codeInput?.addEventListener('input', (e) => {
+    e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  });
 
-// ── Form submit animation ────────────────────────────────────────
-document.getElementById('receiveForm')?.addEventListener('submit', (e) => {
-  const code = codeInput?.value.trim();
-  if (!code || code.length < 6) {
-    e.preventDefault();
-    showToast('Please enter a valid 6+ character code.', 'danger');
-    codeInput?.focus();
-    return;
-  }
-  const btn = document.getElementById('receiveBtn');
-  btn.querySelector('.btn-receive-content').style.display = 'none';
-  btn.querySelector('.btn-receive-loader').style.display = 'flex';
-  btn.disabled = true;
-});
+  // ── Form submit animation ────────────────────────────────────────
+  document.getElementById('receiveForm')?.addEventListener('submit', (e) => {
+    const code = codeInput?.value.trim();
+    if (!code || code.length < 6) {
+      e.preventDefault();
+      showToast('Please enter a valid 6+ character code.', 'danger');
+      codeInput?.focus();
+      return;
+    }
+    const btn = document.getElementById('receiveBtn');
+    btn.querySelector('.btn-receive-content').style.display = 'none';
+    btn.querySelector('.btn-receive-loader').style.display = 'flex';
+    btn.disabled = true;
+  });
 
-// ── QR scan hint ────────────────────────────────────────────────
-document.getElementById('qrScanHint')?.addEventListener('click', () => {
-  showToast('Use your phone camera app to scan the QR code — the link will open automatically.', 'info');
-});
+  // ── QR scan hint ────────────────────────────────────────────────
+  document.getElementById('qrScanHint')?.addEventListener('click', () => {
+    showToast('Use your phone camera app to scan the QR code — the link will open automatically.', 'info');
+  });
 </script>
 {% endblock %}

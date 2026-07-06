@@ -50,11 +50,11 @@
     <div class="container">
 
       <!-- Brand -->
-      <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'clipboard:home' %}">
-        <div class="brand-icon">
-          <i class="bi bi-clipboard2-pulse-fill"></i>
+      <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'clipboard:hub' %}">
+        <div class="brand-icon" style="background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);">
+          <i class="bi bi-cpu-fill"></i>
         </div>
-        <span class="brand-name">EasedTool</span>
+        <span class="brand-name">easedtool</span>
       </a>
 
       <!-- Mobile Toggle -->
@@ -68,16 +68,50 @@
         <ul class="navbar-nav ms-auto align-items-center gap-1">
           <li class="nav-item">
             <a class="nav-link nav-pill {% if request.path == '/' %}active{% endif %}"
-              href="{% url 'clipboard:home' %}">
-              <i class="bi bi-send me-1"></i> Send
+              href="{% url 'clipboard:hub' %}">
+              <i class="bi bi-grid-fill me-1"></i> Hub
             </a>
           </li>
-          <li class="nav-item">
-            <a class="nav-link nav-pill {% if '/receive/' in request.path %}active{% endif %}"
-              href="{% url 'clipboard:receive' %}">
-              <i class="bi bi-download me-1"></i> Receive
+
+          <!-- Tools Dropdown -->
+          <li class="nav-item dropdown">
+            <a class="nav-link nav-pill dropdown-toggle {% if '/tools/' in request.path or '/clipboard/' in request.path %}active{% endif %}" 
+               href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="bi bi-tools me-1"></i> Utilities
             </a>
+            <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end glass-dropdown animate-fade-in">
+              <li>
+                <a class="dropdown-item d-flex align-items-center gap-2 py-2" href="{% url 'clipboard:home' %}">
+                  <i class="bi bi-clipboard2-pulse text-primary"></i>
+                  <div>
+                    <span class="d-block fw-semibold text-white small">Online Clipboard</span>
+                    <span class="d-block text-muted" style="font-size: 0.75rem;">Text &amp; File transfer</span>
+                  </div>
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item d-flex align-items-center gap-2 py-2" href="{% url 'clipboard:image_compressor' %}">
+                  <i class="bi bi-file-earmark-image text-info"></i>
+                  <div>
+                    <span class="d-block fw-semibold text-white small">Image Compressor</span>
+                    <span class="d-block text-muted" style="font-size: 0.75rem;">Client-side compression</span>
+                  </div>
+                </a>
+              </li>
+              
+              <li>
+                <a class="dropdown-item d-flex align-items-center gap-2 py-2" href="{% url 'clipboard:qr_generator' %}">
+                  <i class="bi bi-qr-code text-warning"></i>
+                  <div>
+                    <span class="d-block fw-semibold text-white small">QR Code Generator</span>
+                    <span class="d-block text-muted" style="font-size: 0.75rem;">Custom QR codes</span>
+                  </div>
+                </a>
+              </li>
+            </ul>
           </li>
+
+    
 
           <!-- User Authentication Section -->
           {% if user.is_authenticated %}
@@ -159,7 +193,7 @@
             <i class="bi bi-clipboard2-pulse-fill me-2"></i>EasedTool
           </a>
           <br />
-          <span class="footer-copy text-muted">Nyatapola Tech Pvt. Ltd.</span>
+          <span class="footer-copy">Nyatapola Tech Pvt. Ltd.</span>
         </div>
         <div class="col-md-4 text-center mb-3 mb-md-0">
           <p class="footer-tagline mb-0">Transfer text, images, and files between devices instantly</p>
@@ -178,7 +212,7 @@
       </div>
       <hr class="footer-divider" />
       <p class="footer-copy text-center mb-0">
-        &copy; 2026 easedtool &mdash; Built with Passion using Django &amp; DRF
+        &copy; 2026 EasedTool &mdash; Built with Passion using Django &amp; DRF
       </p>
     </div>
   </footer>

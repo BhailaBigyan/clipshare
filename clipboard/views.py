@@ -36,6 +36,54 @@ from clipboard.models import Clipboard
 logger = logging.getLogger(__name__)
 
 
+class HubHomeView(View):
+    """
+    GET / — Tool Hub Homepage listing all available utilities.
+    """
+    template_name = 'clipboard/hub.html'
+
+    def get(self, request):
+        return render(request, self.template_name, {
+            'page_title': 'easedtool — The Ultimate Online Developer & File Utility Box',
+        })
+
+
+class ImageCompressorView(View):
+    """
+    GET /tools/image-compressor/ — Image compressor tool.
+    """
+    template_name = 'clipboard/image_compressor.html'
+
+    def get(self, request):
+        return render(request, self.template_name, {
+            'page_title': 'easedtool — Client-Side Image Compressor',
+        })
+
+
+class PdfConverterView(View):
+    """
+    GET /tools/pdf-converter/ — PDF converter tool.
+    """
+    template_name = 'clipboard/pdf_converter.html'
+
+    def get(self, request):
+        return render(request, self.template_name, {
+            'page_title': 'easedtool — Client-Side PDF Converter',
+        })
+
+
+class QrGeneratorView(View):
+    """
+    GET /tools/qr-generator/ — QR Code generator tool.
+    """
+    template_name = 'clipboard/qr_generator.html'
+
+    def get(self, request):
+        return render(request, self.template_name, {
+            'page_title': 'easedtool — Client-Side QR Code Generator',
+        })
+
+
 class HomeView(View):
     """
     GET  / — Display the clipboard submission form.

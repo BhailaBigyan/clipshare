@@ -1794,3 +1794,27 @@ body {
   .expiry-pill { padding: 0.3rem 0.65rem; font-size: 0.75rem; }
   .code-input-field { font-size: 1.4rem; }
 }
+
+/* ── Glass Dropdown styling ── */
+.glass-dropdown {
+  background: rgba(26, 26, 46, 0.85) !important;
+  backdrop-filter: blur(20px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3) !important;
+  padding: 0.5rem !important;
+}
+
+.glass-dropdown .dropdown-item {
+  border-radius: var(--radius-sm) !important;
+  transition: all var(--transition-fast) !important;
+}
+
+.glass-dropdown .dropdown-item:hover {
+  background: rgba(108, 99, 255, 0.15) !important;
+}
+
+.glass-dropdown .dropdown-item i {
+  font-size: 1.25rem !important;
+}
+

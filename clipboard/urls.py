@@ -8,6 +8,10 @@ Registered at root in clipshare/urls.py
 
 from django.urls import path
 from clipboard.views import (
+    HubHomeView,
+    ImageCompressorView,
+    PdfConverterView,
+    QrGeneratorView,
     HomeView,
     ResultView,
     ReceiveView,
@@ -24,8 +28,16 @@ from clipboard.views import (
 app_name = 'clipboard'
 
 urlpatterns = [
-    # Homepage — paste/upload and send
-    path('', HomeView.as_view(), name='home'),
+    # Main Tool Hub Homepage
+    path('', HubHomeView.as_view(), name='hub'),
+
+    # Online Clipboard / File sharing
+    path('clipboard/', HomeView.as_view(), name='home'),
+
+    # ── Client-side Tools ────────────────────────────────────
+    path('tools/image-compressor/', ImageCompressorView.as_view(), name='image_compressor'),
+    path('tools/pdf-converter/', PdfConverterView.as_view(), name='pdf_converter'),
+    path('tools/qr-generator/', QrGeneratorView.as_view(), name='qr_generator'),
 
     # Result page — shown after creating a clipboard
     path('result/<str:code>/', ResultView.as_view(), name='result'),
